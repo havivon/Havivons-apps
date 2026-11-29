@@ -199,26 +199,13 @@ function renderHome() {
     const list = apps.filter((a) => (filter === 'all' || a.category === filter)
       && (!q || [a.name, a.tagline, a.summary, a.id].join(' ').toLowerCase().includes(q)));
     empty.hidden = list.length > 0;
+    // compact: icon, name and the short line; everything else is on the app page
     grid.innerHTML = list.map((a) => `
-      <article class="card reveal surface rounded-3xl p-5 flex flex-col gap-4">
-        <a href="app.html?id=${encodeURIComponent(a.id)}" class="flex items-start gap-4 group">
-          ${iconHtml(a, 60)}
-          <div class="min-w-0">
-            <h3 class="font-display text-lg font-semibold leading-tight group-hover:underline decoration-2 underline-offset-4" style="text-decoration-color:var(--accent)">${esc(a.name)}</h3>
-            <p class="muted text-sm mt-1">${esc(a.tagline || '')}</p>
-          </div>
-        </a>
-        <p class="text-[15px] leading-relaxed flex-1">${esc(a.summary || '')}</p>
-        <div class="flex flex-wrap items-center gap-2 text-xs muted">
-          <span class="inline-flex items-center gap-1 surface-2 rounded-full px-2.5 py-1"><i data-lucide="${(CATEGORIES[a.category] || CATEGORIES.web).icon}" class="w-3.5 h-3.5"></i>${(CATEGORIES[a.category] || CATEGORIES.web).label}</span>
-          ${a.version ? `<span class="surface-2 rounded-full px-2.5 py-1" dir="ltr">v${esc(a.version)}</span>` : ''}
-          ${a.updated ? `<span class="surface-2 rounded-full px-2.5 py-1">עודכן ${fmtDate(a.updated)}</span>` : ''}
-        </div>
-        <div class="flex flex-wrap gap-2 pt-1">
-          ${actionButtons(a, { compact: true })}
-          <a class="btn btn-ghost" href="app.html?id=${encodeURIComponent(a.id)}">פרטים<i data-lucide="arrow-left"></i></a>
-        </div>
-      </article>`).join('');
+      <a href="app.html?id=${encodeURIComponent(a.id)}" class="card reveal surface rounded-2xl p-4 flex flex-col items-center text-center gap-2">
+        ${iconHtml(a, 56)}
+        <h3 class="font-display text-[15px] sm:text-base font-semibold leading-tight mt-1">${esc(a.name)}</h3>
+        <p class="muted text-[13px] sm:text-sm leading-snug line-clamp-3">${esc(a.tagline || a.summary || '')}</p>
+      </a>`).join('');
     icons();
     revealOnScroll();
   }
