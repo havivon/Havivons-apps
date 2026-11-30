@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-25",
+  "generated": "2026-11-30",
   "apps": [
     {
       "id": "pigeon",
@@ -54,7 +54,7 @@
       "updated": "2026-10-05",
       "download": {
         "url": "https://github.com/havivon/NewPlayer/releases/download/latest/NewPlayer.apk",
-        "size": 7202799,
+        "size": 7209451,
         "type": "apk"
       }
     },
