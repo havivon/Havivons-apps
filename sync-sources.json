@@ -48,7 +48,8 @@
       "remote": {
         "kind": "release",
         "repo": "havivon/NewPlayer",
-        "asset": ".apk"
+        "asset": ".apk",
+        "version_file": "app/build.gradle.kts"
       }
     },
     "babymonitor": {

@@ -7,6 +7,7 @@
 Reads sync-sources.json, copies the newest build into downloads/, copies hosted
 web apps into web/<id>/, and writes version / date / size into data/apps.json.
 """
+import base64
 import glob
 import io
 import json
@@ -174,7 +175,15 @@ def sync_remote(app_id, src, entry):
         # tags like "latest" / "android-build-18" are not versions; the asset name often is
         m = re.match(r"v?(\d[\w.]*)$", rel["tag_name"]) or re.search(r"(\d+\.\d+(?:\.\d+)?)", asset["name"])
         entry["version"] = m.group(1) if m else None
-        entry["updated"] = rel["published_at"][:10]
+        if not entry["version"] and r.get("version_file"):
+            # a rolling "latest" release has no version in its name: read versionName from the repo
+            repo = github(api)
+            info = github(f"{api}/contents/{r['version_file']}?ref={repo['default_branch']}")
+            text = base64.b64decode(info["content"]).decode("utf-8")
+            vm = re.search(r'versionName\s*=?\s*"([^"]+)"', text)
+            entry["version"] = vm.group(1) if vm else None
+        # a rolling release keeps its first publish date, so the asset's upload date is the real one
+        entry["updated"] = max(rel["published_at"], asset["updated_at"])[:10]
         entry["download"] = {"url": asset["browser_download_url"], "size": asset["size"], "type": "apk"}
         if r.get("mirror"):  # private repo: visitors can't reach its releases, so host a copy in downloads/
             entry["download"]["url"] = mirror_asset(app_id, asset)
