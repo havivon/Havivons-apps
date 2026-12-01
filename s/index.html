@@ -85,8 +85,9 @@
   <section id="loading" class="card"><p class="lead">טוען…</p></section>
 
   <section id="error" class="card error" hidden>
-    <h1>הקישור לא תקין</h1>
-    <p>ייתכן שהוא נקטע בדרך. בקשו מהשולח לשתף את הקטגוריה שוב.</p>
+    <h1 id="errTitle">הקישור לא תקין</h1>
+    <p id="errBody">ייתכן שהוא נקטע בדרך. בקשו מהשולח לשתף את הקטגוריה שוב.</p>
+    <button class="btn secondary" id="retry" type="button" style="margin-top:16px;background:none;font:inherit;font-weight:700;cursor:pointer" hidden>נסו שוב</button>
   </section>
 
   <div class="actions">
@@ -103,10 +104,16 @@
 </main>
 
 <script>
-// The category travels in the URL fragment (never sent to any server): #v1.<base64url(deflate-raw(JSON))>,
-// JSON = {n: name, i: icon, c: color, v: [[url, title], ...]}. Decoded locally; no analytics, no requests.
+// The category comes in the URL fragment, which browsers never send to a server. Two formats:
+//   #<id>.<key>    short link: <id> (8 base62) names an ENCRYPTED blob in the share store; <key> (128-bit,
+//                  base64url) decrypts it here with AES-GCM. The store only ever holds ciphertext.
+//   #v1.<payload>  old inline link: base64url(deflate-raw(JSON)) right in the fragment.
+// JSON = {n: name, i: icon, c: color, v: [[url, title], ...]}. No analytics; the only request is get_share.
 (function () {
   'use strict';
+  // filled in at publish time (Supabase REST; the anon key is public by design, only two RPCs are exposed)
+  var SHARE_API_URL = 'https://qxwkauccvjxksbrgfivu.supabase.co';
+  var SHARE_API_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF4d2thdWNjdmp4a3NicmdmaXZ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMjAxNjgsImV4cCI6MjExMTY5NjE2OH0.BpainnqzGCVdrl0VRMhqpyweHt99IH5PNgug-b_HnP0';
   var DOWNLOAD = 'https://havivon.github.io/Havivons-apps/app.html?id=seeyoulater';
   var PREVIEW = 5;
   var $ = function (id) { return document.getElementById(id); };
@@ -137,57 +144,104 @@
     ['loading', 'shared', 'error'].forEach(function (x) { $(x).hidden = x !== id; });
   }
 
-  function fail() {
+  var ERRORS = {
+    invalid: ['הקישור לא תקין', 'ייתכן שהוא נקטע בדרך. בקשו מהשולח לשתף את הקטגוריה שוב.'],
+    expired: ['הקישור פג תוקף או לא קיים', 'קישורי שיתוף תקפים 30 יום. בקשו מהשולח לשתף את הקטגוריה שוב.'],
+    offline: ['אין חיבור לאינטרנט', 'בדקו את החיבור ונסו שוב.']
+  };
+
+  function fail(kind) {
+    var e = ERRORS[kind] || ERRORS.invalid;
+    $('errTitle').textContent = e[0];
+    $('errBody').textContent = e[1];
+    $('retry').hidden = kind !== 'offline';
     show('error');
-    $('open').hidden = true;
-    $('hint').hidden = true;
+    // an expired / broken link has nothing to open; offline the app may still manage
+    if (kind !== 'offline') { $('open').hidden = true; $('hint').hidden = true; }
   }
 
   // a different link opened in the same tab only changes the fragment: start over
   window.addEventListener('hashchange', function () { location.reload(); });
+  $('retry').addEventListener('click', function () { show('loading'); load(); });
 
   var hash = location.hash.replace(/^#/, '');
+  var isV1 = /^v1\.[A-Za-z0-9_-]+$/.test(hash);
+  var short = /^([0-9A-Za-z]{8})\.([A-Za-z0-9_-]{22})$/.exec(hash);
   var isAndroid = /Android/i.test(navigator.userAgent);
-  if (!/^v1\.[A-Za-z0-9_-]+$/.test(hash)) { fail(); return; }
+  if (!isV1 && !short) { fail('invalid'); return; }
 
-  // the app link: Chrome on Android opens the installed app (latercenter://import#v1.…), else the download page
+  // the app link: Chrome on Android opens the installed app (latercenter://import#<fragment>), else the download page
   $('open').href = 'intent://import#' + hash + '#Intent;scheme=latercenter;package=app.latercenter;S.browser_fallback_url=' +
     encodeURIComponent(DOWNLOAD) + ';end';
   $('open').hidden = !isAndroid;
   $('hint').hidden = !isAndroid;
   $('notAndroid').hidden = isAndroid;
 
-  if (typeof DecompressionStream === 'undefined') {
-    // very old browser: no preview, the buttons still work
-    $('name').textContent = 'קטגוריה ששותפה איתך';
+  function render(text) {
+    var d = JSON.parse(text);
+    if (!d || typeof d.n !== 'string' || !Array.isArray(d.v) || !d.v.length) throw new Error('bad data');
+    var items = d.v.filter(function (r) { return Array.isArray(r) && typeof r[0] === 'string' && /^https?:\/\//.test(r[0]); });
+    if (!items.length) throw new Error('no links');
+    document.title = d.n + ' · SeeYouLater';
+    $('name').textContent = d.n;
+    if (typeof d.i === 'string' && d.i) $('icon').textContent = d.i;
+    $('count').textContent = countLabel(items.length);
+    var list = $('list');
+    list.textContent = '';
+    items.slice(0, PREVIEW).forEach(function (r) {
+      var li = document.createElement('li');
+      li.innerHTML = '<span class="play"><svg viewBox="0 0 10 10"><path d="M1 0v10l9-5z"/></svg></span><span></span>';
+      li.lastChild.textContent = typeof r[1] === 'string' && r[1] ? r[1] : hostOf(r[0]);
+      list.appendChild(li);
+    });
+    if (items.length > PREVIEW) {
+      $('more').textContent = 'ועוד ' + (items.length - PREVIEW);
+      $('more').hidden = false;
+    }
     show('shared');
-    return;
   }
 
-  inflateRaw(fromBase64Url(hash.slice(3)))
-    .then(function (text) {
-      var d = JSON.parse(text);
-      if (!d || typeof d.n !== 'string' || !Array.isArray(d.v) || !d.v.length) throw new Error('bad data');
-      var items = d.v.filter(function (r) { return Array.isArray(r) && typeof r[0] === 'string' && /^https?:\/\//.test(r[0]); });
-      if (!items.length) throw new Error('no links');
-      document.title = d.n + ' · SeeYouLater';
-      $('name').textContent = d.n;
-      if (typeof d.i === 'string' && d.i) $('icon').textContent = d.i;
-      $('count').textContent = countLabel(items.length);
-      var list = $('list');
-      items.slice(0, PREVIEW).forEach(function (r) {
-        var li = document.createElement('li');
-        li.innerHTML = '<span class="play"><svg viewBox="0 0 10 10"><path d="M1 0v10l9-5z"/></svg></span><span></span>';
-        li.lastChild.textContent = typeof r[1] === 'string' && r[1] ? r[1] : hostOf(r[0]);
-        list.appendChild(li);
-      });
-      if (items.length > PREVIEW) {
-        $('more').textContent = 'ועוד ' + (items.length - PREVIEW);
-        $('more').hidden = false;
-      }
+  /** Short link: fetch the ciphertext, decrypt (AES-GCM-128, data = nonce(12) || ciphertext+tag). */
+  function fetchShort() {
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 10000);
+    return fetch(SHARE_API_URL.replace(/\/+$/, '') + '/rest/v1/rpc/get_share', {
+      method: 'POST',
+      headers: { apikey: SHARE_API_KEY, Authorization: 'Bearer ' + SHARE_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_id: short[1] }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      clearTimeout(timer);
+      if (res.status === 404) return Promise.reject('expired');
+      if (!res.ok) return Promise.reject('offline');
+      return res.json();
+    }, function () {
+      clearTimeout(timer);
+      return Promise.reject('offline');
+    }).then(function (data) {
+      if (typeof data !== 'string' || !data) return Promise.reject('expired');
+      var bytes = fromBase64Url(data);
+      return crypto.subtle.importKey('raw', fromBase64Url(short[2]), { name: 'AES-GCM' }, false, ['decrypt'])
+        .then(function (key) {
+          return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(0, 12) }, key, bytes.subarray(12));
+        })
+        .then(function (plain) { return inflateRaw(new Uint8Array(plain)); }, function () { return Promise.reject('invalid'); });
+    });
+  }
+
+  function load() {
+    if (typeof DecompressionStream === 'undefined' || (short && !(window.crypto && crypto.subtle))) {
+      // very old browser: no preview, the buttons still work
+      $('name').textContent = 'קטגוריה ששותפה איתך';
       show('shared');
-    })
-    .catch(fail);
+      return;
+    }
+    (isV1 ? inflateRaw(fromBase64Url(hash.slice(3))) : fetchShort())
+      .then(render)
+      .catch(function (kind) { fail(typeof kind === 'string' ? kind : 'invalid'); });
+  }
+
+  load();
 })();
 </script>
 </body>
