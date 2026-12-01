@@ -96,6 +96,7 @@
       פתיחה ב-SeeYouLater
     </a>
     <a class="btn secondary" id="download" href="https://havivon.github.io/Havivons-apps/app.html?id=seeyoulater">להורדת האפליקציה</a>
+    <p class="hint" id="afterInstall" hidden>אחרי ההתקנה פתחו את SeeYouLater, והקטגוריה תתווסף אוטומטית</p>
     <p class="hint" id="hint">אם SeeYouLater מותקנת בטלפון, הכפתור יפתח אותה ותוכלו לשמור את כל הסרטונים בלחיצה.</p>
     <p class="hint" id="notAndroid" hidden>SeeYouLater היא אפליקציה לאנדרואיד. פתחו את הקישור בטלפון אנדרואיד כדי לשמור את הסרטונים.</p>
   </div>
@@ -157,7 +158,7 @@
     $('retry').hidden = kind !== 'offline';
     show('error');
     // an expired / broken link has nothing to open; offline the app may still manage
-    if (kind !== 'offline') { $('open').hidden = true; $('hint').hidden = true; }
+    if (kind !== 'offline') { $('open').hidden = true; $('hint').hidden = true; $('afterInstall').hidden = true; }
   }
 
   // a different link opened in the same tab only changes the fragment: start over
@@ -176,6 +177,43 @@
   $('open').hidden = !isAndroid;
   $('hint').hidden = !isAndroid;
   $('notAndroid').hidden = isAndroid;
+  $('afterInstall').hidden = !isAndroid;
+
+  // Deferred import: no install referrer for a sideloaded APK, so the link rides the clipboard. Copied on both
+  // taps (inside the click, as browsers require); the app checks the clipboard on launch and imports it.
+  var LINK = 'https://havivon.github.io/Havivons-apps/s/#' + hash;
+  function copyLink() {
+    function legacy() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = LINK;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) { /* nothing more to try */ }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(LINK).catch(legacy);
+      }
+    } catch (e) { /* fall through */ }
+    legacy();
+    return Promise.resolve();
+  }
+  $('open').addEventListener('click', function () { copyLink(); });
+  $('download').addEventListener('click', function (ev) {
+    ev.preventDefault();
+    var href = this.href;
+    var gone = false;
+    var go = function () { if (!gone) { gone = true; location.href = href; } };
+    // navigate once the copy settled (it is quick), never later than a moment
+    var timer = setTimeout(go, 400);
+    copyLink().then(function () { clearTimeout(timer); go(); });
+  });
 
   function render(text) {
     var d = JSON.parse(text);
