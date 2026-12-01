@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>קטגוריה ששותפה איתך · SeeYouLater</title>
+<meta name="description" content="קטגוריית סרטונים ששותפה איתך ב-SeeYouLater">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* SeeYouLater tokens (src/theme/tokens.ts): warm paper, deep ink, one vermilion accent */
+  :root {
+    --bg: #F3EDE2; --surface: #FBF8F2; --surface2: #EAE2D2; --ink: #1E1B16; --ink2: #5E574B; --ink3: #8B8373;
+    --line: #DDD3C0; --accent: #D4401F; --accent-ink: #FFFFFF; --accent-soft: #F7DED4; --danger: #B3261E;
+    --serif: 'Frank Ruhl Libre', 'Times New Roman', serif; --sans: 'Heebo', system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141210; --surface: #1E1B17; --surface2: #2B261F; --ink: #F3EDE2; --ink2: #A89F8E; --ink3: #7C7466;
+      --line: #383228; --accent: #FF6A45; --accent-ink: #1A0E09; --accent-soft: #3C2118; --danger: #FF8A80;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); }
+  body { font-family: var(--sans); font-size: 16px; line-height: 1.5; min-height: 100vh; display: flex; justify-content: center; }
+  main { width: 100%; max-width: 480px; padding: 28px 16px calc(32px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand svg { width: 36px; height: 36px; flex-shrink: 0; }
+  .brand b { font-family: var(--serif); font-weight: 900; font-size: 22px; direction: ltr; }
+  .lead { color: var(--ink2); font-size: 15px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px 16px; }
+  .head { display: flex; align-items: center; gap: 14px; }
+  .emoji { width: 60px; height: 60px; border-radius: 16px; background: var(--accent-soft); display: grid; place-items: center; font-size: 32px; flex-shrink: 0; }
+  h1 { font-family: var(--serif); font-weight: 900; font-size: 28px; line-height: 1.15; overflow-wrap: anywhere; }
+  .count { color: var(--ink2); font-size: 15px; margin-top: 2px; }
+  ul { list-style: none; margin-top: 14px; border-top: 1px solid var(--line); }
+  li { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; min-width: 0; }
+  li:last-child { border-bottom: 0; }
+  li .play { width: 22px; height: 22px; border-radius: 50%; background: var(--surface2); display: grid; place-items: center; flex-shrink: 0; }
+  li .play svg { width: 10px; height: 10px; fill: var(--ink2); margin-inline-start: 2px; }
+  li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .more { color: var(--ink3); font-size: 14px; padding-top: 8px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 10px; height: 56px; border-radius: 14px; font-weight: 700; font-size: 17px; text-decoration: none; width: 100%; }
+  .primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
+  .secondary { border: 1.5px solid var(--ink); color: var(--ink); }
+  .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .actions { display: flex; flex-direction: column; gap: 12px; }
+  .hint { color: var(--ink2); font-size: 14px; text-align: center; }
+  .error h1 { font-size: 26px; }
+  .error p { color: var(--ink2); margin-top: 8px; }
+  footer { color: var(--ink3); font-size: 12px; text-align: center; direction: ltr; margin-top: 8px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand" aria-label="SeeYouLater">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect width="64" height="64" rx="16" fill="#1E1B16"/>
+      <circle cx="32" cy="32" r="20" fill="none" stroke="#F3EDE2" stroke-width="3.5"/>
+      <path d="M32 16v4M48 32h-4M32 48v-4M16 32h4" stroke="#F3EDE2" stroke-width="3" stroke-linecap="round"/>
+      <path d="M28 25v14l12-7z" fill="#D4401F"/>
+    </svg>
+    <b>SeeYouLater</b>
+  </div>
+
+  <section id="shared" hidden>
+    <p class="lead">שיתפו איתך קטגוריית סרטונים</p>
+    <div class="card" style="margin-top:10px">
+      <div class="head">
+        <div class="emoji" id="icon">📁</div>
+        <div>
+          <h1 id="name"></h1>
+          <div class="count" id="count"></div>
+        </div>
+      </div>
+      <ul id="list"></ul>
+      <div class="more" id="more" hidden></div>
+    </div>
+  </section>
+
+  <section id="loading" class="card"><p class="lead">טוען…</p></section>
+
+  <section id="error" class="card error" hidden>
+    <h1>הקישור לא תקין</h1>
+    <p>ייתכן שהוא נקטע בדרך. בקשו מהשולח לשתף את הקטגוריה שוב.</p>
+  </section>
+
+  <div class="actions">
+    <a class="btn primary" id="open" href="#" hidden>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+      פתיחה ב-SeeYouLater
+    </a>
+    <a class="btn secondary" id="download" href="https://havivon.github.io/Havivons-apps/app.html?id=seeyoulater">להורדת האפליקציה</a>
+    <p class="hint" id="hint">אם SeeYouLater מותקנת בטלפון, הכפתור יפתח אותה ותוכלו לשמור את כל הסרטונים בלחיצה.</p>
+    <p class="hint" id="notAndroid" hidden>SeeYouLater היא אפליקציה לאנדרואיד. פתחו את הקישור בטלפון אנדרואיד כדי לשמור את הסרטונים.</p>
+  </div>
+
+  <footer>Created by Havivon</footer>
+</main>
+
+<script>
+// The category travels in the URL fragment (never sent to any server): #v1.<base64url(deflate-raw(JSON))>,
+// JSON = {n: name, i: icon, c: color, v: [[url, title], ...]}. Decoded locally; no analytics, no requests.
+(function () {
+  'use strict';
+  var DOWNLOAD = 'https://havivon.github.io/Havivons-apps/app.html?id=seeyoulater';
+  var PREVIEW = 5;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function fromBase64Url(s) {
+    if (!/^[A-Za-z0-9_-]+$/.test(s)) throw new Error('bad payload');
+    var b64 = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    var bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function inflateRaw(bytes) {
+    var ds = new DecompressionStream('deflate-raw');
+    var stream = new Blob([bytes]).stream().pipeThrough(ds);
+    return new Response(stream).text();
+  }
+
+  function hostOf(url) {
+    try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return url; }
+  }
+
+  function countLabel(n) { return n === 1 ? 'סרטון אחד' : n + ' סרטונים'; }
+
+  function show(id) {
+    ['loading', 'shared', 'error'].forEach(function (x) { $(x).hidden = x !== id; });
+  }
+
+  function fail() {
+    show('error');
+    $('open').hidden = true;
+    $('hint').hidden = true;
+  }
+
+  // a different link opened in the same tab only changes the fragment: start over
+  window.addEventListener('hashchange', function () { location.reload(); });
+
+  var hash = location.hash.replace(/^#/, '');
+  var isAndroid = /Android/i.test(navigator.userAgent);
+  if (!/^v1\.[A-Za-z0-9_-]+$/.test(hash)) { fail(); return; }
+
+  // the app link: Chrome on Android opens the installed app (latercenter://import#v1.…), else the download page
+  $('open').href = 'intent://import#' + hash + '#Intent;scheme=latercenter;package=app.latercenter;S.browser_fallback_url=' +
+    encodeURIComponent(DOWNLOAD) + ';end';
+  $('open').hidden = !isAndroid;
+  $('hint').hidden = !isAndroid;
+  $('notAndroid').hidden = isAndroid;
+
+  if (typeof DecompressionStream === 'undefined') {
+    // very old browser: no preview, the buttons still work
+    $('name').textContent = 'קטגוריה ששותפה איתך';
+    show('shared');
+    return;
+  }
+
+  inflateRaw(fromBase64Url(hash.slice(3)))
+    .then(function (text) {
+      var d = JSON.parse(text);
+      if (!d || typeof d.n !== 'string' || !Array.isArray(d.v) || !d.v.length) throw new Error('bad data');
+      var items = d.v.filter(function (r) { return Array.isArray(r) && typeof r[0] === 'string' && /^https?:\/\//.test(r[0]); });
+      if (!items.length) throw new Error('no links');
+      document.title = d.n + ' · SeeYouLater';
+      $('name').textContent = d.n;
+      if (typeof d.i === 'string' && d.i) $('icon').textContent = d.i;
+      $('count').textContent = countLabel(items.length);
+      var list = $('list');
+      items.slice(0, PREVIEW).forEach(function (r) {
+        var li = document.createElement('li');
+        li.innerHTML = '<span class="play"><svg viewBox="0 0 10 10"><path d="M1 0v10l9-5z"/></svg></span><span></span>';
+        li.lastChild.textContent = typeof r[1] === 'string' && r[1] ? r[1] : hostOf(r[0]);
+        list.appendChild(li);
+      });
+      if (items.length > PREVIEW) {
+        $('more').textContent = 'ועוד ' + (items.length - PREVIEW);
+        $('more').hidden = false;
+      }
+      show('shared');
+    })
+    .catch(fail);
+})();
+</script>
+</body>
+</html>
