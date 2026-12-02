@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-01",
+  "generated": "2026-12-02",
   "apps": [
     {
       "id": "pigeon",
@@ -29,8 +29,8 @@
       "id": "hebreminder",
       "category": "android",
       "order": 3,
-      "version": "1.4.2",
-      "updated": "2026-11-17",
+      "version": "1.4.3",
+      "updated": "2026-12-02",
       "download": null,
       "store": "https://play.google.com/store/apps/details?id=com.hebreminder.app"
     },
