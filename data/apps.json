@@ -5,11 +5,11 @@
       "id": "pigeon",
       "category": "android",
       "order": 1,
-      "version": "0.9.3",
-      "updated": "2026-11-24",
+      "version": "1.0.0",
+      "updated": "2026-12-02",
       "download": {
         "url": "downloads/pigeon.apk",
-        "size": 21530890,
+        "size": 21533634,
         "type": "apk"
       }
     },
