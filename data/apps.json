@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-06",
+  "generated": "2026-12-07",
   "apps": [
     {
       "id": "pigeon",
@@ -233,11 +233,11 @@
       "id": "seeyoulater",
       "category": "android",
       "order": 20,
-      "version": "1.0.29",
-      "updated": "2026-12-06",
+      "version": "1.0.30",
+      "updated": "2026-12-07",
       "download": {
         "url": "downloads/seeyoulater.apk",
-        "size": 35758216,
+        "size": 35899328,
         "type": "apk"
       }
     },
