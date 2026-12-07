@@ -233,11 +233,11 @@
       "id": "seeyoulater",
       "category": "android",
       "order": 20,
-      "version": "1.0.38",
+      "version": "1.0.39",
       "updated": "2026-12-07",
       "download": {
         "url": "downloads/seeyoulater.apk",
-        "size": 54015341,
+        "size": 54029125,
         "type": "apk"
       }
     },
