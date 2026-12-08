@@ -222,6 +222,7 @@
     "seeyoulater": {
       "category": "android",
       "order": 20,
+      "open": "https://havivon.github.io/Havivons-apps/web/seeyoulater/",
       "remote": {
         "kind": "release",
         "repo": "havivon/LaterCenter",

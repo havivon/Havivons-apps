@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SeeYouLater</title>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  <link rel="icon" href="/Havivons-apps/web/seeyoulater/favicon.ico"/>
+    <link rel="manifest" href="/Havivons-apps/web/seeyoulater/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/Havivons-apps/web/seeyoulater/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/Havivons-apps/web/seeyoulater/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="SeeYouLater" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#F3EDE2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="SeeYouLater - save videos from anywhere and come back to them later. Created By Havivon" />
+    <style>html, body { overscroll-behavior: none; } body { -webkit-tap-highlight-color: transparent; }</style>
+    <script>
+      if ('serviceWorker' in navigator) {
+        addEventListener('load', function () { navigator.serviceWorker.register('/Havivons-apps/web/seeyoulater/sw.js', { scope: '/Havivons-apps/web/seeyoulater/' }).catch(function () {}); });
+      }
+      // GitHub Pages has no fallback to index.html: its 404 page sends a deep link here as ?p=<path>
+      (function () {
+        var m = /[?&]p=([^&]*)/.exec(location.search);
+        if (m) history.replaceState(null, '', '/Havivons-apps/web/seeyoulater' + decodeURIComponent(m[1]));
+      })();
+    </script>
+  </head>
+
+  <body>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  <script src="/Havivons-apps/web/seeyoulater/_expo/static/js/web/__expo-metro-runtime-97703ae02682710149335928b974f18d.js" defer></script><script src="/Havivons-apps/web/seeyoulater/_expo/static/js/web/__common-84d4d14ff0d7b328a63f575bec1c5535.js" defer></script><script src="/Havivons-apps/web/seeyoulater/_expo/static/js/web/entry-f0b93f56ae9352dda6bd5b4ab4b54e7b.js" defer></script>
+</body>
+</html>

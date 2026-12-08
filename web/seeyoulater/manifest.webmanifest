@@ -1,0 +1,33 @@
+{
+  "name": "SeeYouLater",
+  "short_name": "SeeYouLater",
+  "description": "Save videos from anywhere and come back to them later",
+  "lang": "he",
+  "dir": "auto",
+  "start_url": "/Havivons-apps/web/seeyoulater/",
+  "scope": "/Havivons-apps/web/seeyoulater/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#141210",
+  "theme_color": "#141210",
+  "icons": [
+    {
+      "src": "/Havivons-apps/web/seeyoulater/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Havivons-apps/web/seeyoulater/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Havivons-apps/web/seeyoulater/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
