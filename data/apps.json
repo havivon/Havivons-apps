@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08",
+  "generated": "2026-12-12",
   "apps": [
     {
       "id": "pigeon",
@@ -209,7 +209,7 @@
       "id": "achoranit",
       "category": "game",
       "order": 18,
-      "updated": "2026-11-17",
+      "updated": "2026-12-12",
       "download": {
         "url": "https://github.com/havivon/reverse-audio-game/raw/ccr-6ad00546-3cvlg6/dist/achoranit.apk",
         "size": 74685,

@@ -381,19 +381,19 @@
     "screens": [
       {
         "src": "apps/achoranit/screens/01.webp",
-        "caption": "העברת הטלפון: סבב, רמה וניקוד"
+        "caption": "רישום הקבוצות ובחירת מספר הסבבים"
       },
       {
         "src": "apps/achoranit/screens/02.webp",
-        "caption": "המשפט הסודי והקלטה אוטומטית"
+        "caption": "תור הקבוצה המקליטה: סבב, רמה וניקוד"
       },
       {
         "src": "apps/achoranit/screens/03.webp",
-        "caption": "חיקוי, עם השמעה חוזרת ליד המיקרופון"
+        "caption": "חיקוי ההפוך, ואז הטלפון עובר לקבוצה הבאה"
       },
       {
         "src": "apps/achoranit/screens/04.webp",
-        "caption": "חשיפת הסוד: בול או פספוס"
+        "caption": "הקבוצה הבאה שומעת מה יצא ומנחשת"
       },
       {
         "src": "apps/achoranit/screens/05.webp",
