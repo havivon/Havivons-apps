@@ -172,7 +172,8 @@
   var hash = location.hash.replace(/^#/, '');
   var isV1 = /^v1\.[A-Za-z0-9_-]+$/.test(hash);
   var short = /^([0-9A-Za-z]{8})\.([A-Za-z0-9_-]{22})$/.exec(hash);
-  var live = /^L\.([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{22})$/.exec(hash);
+  // a third part (the write secret) makes it an edit link; it only ever goes on to the app, never to a server
+  var live = /^L\.([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{22})(?:\.([A-Za-z0-9_-]{22}))?$/.exec(hash);
   var isAndroid = /Android/i.test(navigator.userAgent);
   if (!isV1 && !short && !live) { fail('invalid'); return; }
   // the web version (iPhone, computers): the same import screen, in the browser
@@ -235,7 +236,7 @@
       document.title = d.n + ' · SeeYouLater';
       $('name').textContent = d.n;
       if (typeof d.i === 'string' && d.i) $('icon').textContent = d.i;
-      $('count').textContent = 'תיקייה משותפת · ' + countLabel(d.v.length);
+      $('count').textContent = 'תיקייה משותפת · ' + (live[3] ? 'עם הרשאת עריכה' : 'לצפייה בלבד') + ' · ' + countLabel(d.v.length);
       if (!d.v.length) { show('shared'); return; }
     }
     if (!d || typeof d.n !== 'string' || !Array.isArray(d.v) || !d.v.length) throw new Error('bad data');
@@ -244,7 +245,7 @@
     document.title = d.n + ' · SeeYouLater';
     $('name').textContent = d.n;
     if (typeof d.i === 'string' && d.i) $('icon').textContent = d.i;
-    $('count').textContent = (d.live ? 'תיקייה משותפת · ' : '') + countLabel(items.length);
+    $('count').textContent = (d.live ? 'תיקייה משותפת · ' + (live[3] ? 'עם הרשאת עריכה' : 'לצפייה בלבד') + ' · ' : '') + countLabel(items.length);
     var list = $('list');
     list.textContent = '';
     items.slice(0, PREVIEW).forEach(function (r) {
