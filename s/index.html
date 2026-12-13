@@ -68,7 +68,7 @@
   </div>
 
   <section id="shared" hidden>
-    <p class="lead">שיתפו איתך קטגוריית סרטונים</p>
+    <p class="lead" id="lead">שיתפו איתך קטגוריית סרטונים</p>
     <div class="card" style="margin-top:10px">
       <div class="head">
         <div class="emoji" id="icon">📁</div>
@@ -95,10 +95,11 @@
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
       פתיחה ב-SeeYouLater
     </a>
+    <a class="btn secondary" id="web" href="https://havivon.github.io/Havivons-apps/web/seeyoulater/">פתיחה בגרסת האתר</a>
     <a class="btn secondary" id="download" href="https://havivon.github.io/Havivons-apps/app.html?id=seeyoulater">להורדת האפליקציה</a>
     <p class="hint" id="afterInstall" hidden>אחרי ההתקנה פתחו את SeeYouLater, והקטגוריה תתווסף אוטומטית</p>
     <p class="hint" id="hint">אם SeeYouLater מותקנת בטלפון, הכפתור יפתח אותה ותוכלו לשמור את כל הסרטונים בלחיצה.</p>
-    <p class="hint" id="notAndroid" hidden>SeeYouLater היא אפליקציה לאנדרואיד. פתחו את הקישור בטלפון אנדרואיד כדי לשמור את הסרטונים.</p>
+    <p class="hint" id="notAndroid" hidden>באייפון או במחשב: "פתיחה בגרסת האתר" פותח את SeeYouLater בדפדפן, ואפשר להתקין אותה משם למסך הבית.</p>
   </div>
 
   <footer>Created by Havivon</footer>
@@ -109,6 +110,8 @@
 //   #<id>.<key>    short link: <id> (8 base62) names an ENCRYPTED blob in the share store; <key> (128-bit,
 //                  base64url) decrypts it here with AES-GCM. The store only ever holds ciphertext.
 //   #v1.<payload>  old inline link: base64url(deflate-raw(JSON)) right in the fragment.
+//   #L.<folder>.<key>  a shared folder's join link: its items are fetched with live_pull (the access token is
+//                  sha256 of the key, so the server never sees the key) and decrypted here like a short link.
 // JSON = {n: name, i: icon, c: color, v: [[url, title], ...]}. No analytics; the only request is get_share.
 (function () {
   'use strict';
@@ -147,6 +150,7 @@
 
   var ERRORS = {
     invalid: ['הקישור לא תקין', 'ייתכן שהוא נקטע בדרך. בקשו מהשולח לשתף את הקטגוריה שוב.'],
+    ended: ['השיתוף של התיקייה הסתיים', 'מי שיצר את התיקייה הפסיק לשתף אותה.'],
     expired: ['הקישור פג תוקף או לא קיים', 'קישורי שיתוף תקפים 30 יום. בקשו מהשולח לשתף את הקטגוריה שוב.'],
     offline: ['אין חיבור לאינטרנט', 'בדקו את החיבור ונסו שוב.']
   };
@@ -168,8 +172,17 @@
   var hash = location.hash.replace(/^#/, '');
   var isV1 = /^v1\.[A-Za-z0-9_-]+$/.test(hash);
   var short = /^([0-9A-Za-z]{8})\.([A-Za-z0-9_-]{22})$/.exec(hash);
+  var live = /^L\.([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{22})$/.exec(hash);
   var isAndroid = /Android/i.test(navigator.userAgent);
-  if (!isV1 && !short) { fail('invalid'); return; }
+  if (!isV1 && !short && !live) { fail('invalid'); return; }
+  // the web version (iPhone, computers): the same import screen, in the browser
+  $('web').href = 'https://havivon.github.io/Havivons-apps/web/seeyoulater/import#' + hash;
+  if (!isAndroid) $('web').className = 'btn primary';
+  if (live) {
+    $('lead').textContent = 'הוזמנת לתיקייה משותפת';
+    $('afterInstall').textContent = 'אחרי ההתקנה פתחו את SeeYouLater כדי להצטרף לתיקייה';
+    $('hint').textContent = 'אם SeeYouLater מותקנת בטלפון, הכפתור יפתח אותה ותוכלו להצטרף לתיקייה. כל סרטון שמישהו מוסיף יופיע אצל כולם.';
+  }
 
   // the app link: Chrome on Android opens the installed app (latercenter://import#<fragment>), else the download page
   $('open').href = 'intent://import#' + hash + '#Intent;scheme=latercenter;package=app.latercenter;S.browser_fallback_url=' +
@@ -217,13 +230,21 @@
 
   function render(text) {
     var d = JSON.parse(text);
+    if (d && d.live) {
+      // a shared folder may be empty for now: still worth joining
+      document.title = d.n + ' · SeeYouLater';
+      $('name').textContent = d.n;
+      if (typeof d.i === 'string' && d.i) $('icon').textContent = d.i;
+      $('count').textContent = 'תיקייה משותפת · ' + countLabel(d.v.length);
+      if (!d.v.length) { show('shared'); return; }
+    }
     if (!d || typeof d.n !== 'string' || !Array.isArray(d.v) || !d.v.length) throw new Error('bad data');
     var items = d.v.filter(function (r) { return Array.isArray(r) && typeof r[0] === 'string' && /^https?:\/\//.test(r[0]); });
     if (!items.length) throw new Error('no links');
     document.title = d.n + ' · SeeYouLater';
     $('name').textContent = d.n;
     if (typeof d.i === 'string' && d.i) $('icon').textContent = d.i;
-    $('count').textContent = countLabel(items.length);
+    $('count').textContent = (d.live ? 'תיקייה משותפת · ' : '') + countLabel(items.length);
     var list = $('list');
     list.textContent = '';
     items.slice(0, PREVIEW).forEach(function (r) {
@@ -237,6 +258,47 @@
       $('more').hidden = false;
     }
     show('shared');
+  }
+
+  function toBase64Url(buf) {
+    var b = new Uint8Array(buf), bin = '';
+    for (var i = 0; i < b.length; i++) bin += String.fromCharCode(b[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function openSealed(key, data) {
+    var bytes = fromBase64Url(data);
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(0, 12) }, key, bytes.subarray(12))
+      .then(function (plain) { return inflateRaw(new Uint8Array(plain)); })
+      .then(function (t) { return JSON.parse(t); });
+  }
+
+  /** Shared folder: the folder's items as the server has them, decrypted into the same shape as a category. */
+  function fetchLive() {
+    var token = crypto.subtle.digest('SHA-256', new TextEncoder().encode('syl-live-token|' + live[2]));
+    var key = crypto.subtle.importKey('raw', fromBase64Url(live[2]), { name: 'AES-GCM' }, false, ['decrypt']);
+    return Promise.all([token, key]).then(function (r) {
+      var cryptoKey = r[1];
+      return fetch(SHARE_API_URL.replace(/\/+$/, '') + '/rest/v1/rpc/live_pull', {
+        method: 'POST',
+        headers: { apikey: SHARE_API_KEY, Authorization: 'Bearer ' + SHARE_API_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_id: live[1], p_token: toBase64Url(r[0]), p_since: 0 })
+      }).then(function (res) {
+        if (!res.ok) return Promise.reject('offline');
+        return res.json();
+      }, function () { return Promise.reject('offline'); }).then(function (data) {
+        if (!data || !Array.isArray(data.items)) return Promise.reject('ended');
+        var meta = null, rows = [];
+        var work = data.items.filter(function (it) { return !it.x && it.d; }).map(function (it) {
+          return openSealed(cryptoKey, it.d).then(function (o) {
+            if (it.id === '_meta') meta = o; else if (o && o.u) rows.push([o.u, o.t]);
+          }, function () { /* an item this key cannot open: skip it */ });
+        });
+        return Promise.all(work).then(function () {
+          return JSON.stringify({ n: (meta && meta.n) || 'תיקייה משותפת', i: meta && meta.i, v: rows, live: true });
+        });
+      });
+    });
   }
 
   /** Short link: fetch the ciphertext, decrypt (AES-GCM-128, data = nonce(12) || ciphertext+tag). */
@@ -268,13 +330,13 @@
   }
 
   function load() {
-    if (typeof DecompressionStream === 'undefined' || (short && !(window.crypto && crypto.subtle))) {
+    if (typeof DecompressionStream === 'undefined' || ((short || live) && !(window.crypto && crypto.subtle))) {
       // very old browser: no preview, the buttons still work
       $('name').textContent = 'קטגוריה ששותפה איתך';
       show('shared');
       return;
     }
-    (isV1 ? inflateRaw(fromBase64Url(hash.slice(3))) : fetchShort())
+    (isV1 ? inflateRaw(fromBase64Url(hash.slice(3))) : live ? fetchLive() : fetchShort())
       .then(render)
       .catch(function (kind) { fail(typeof kind === 'string' ? kind : 'invalid'); });
   }
