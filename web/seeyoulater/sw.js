@@ -1,4 +1,4 @@
-const CACHE = 'syl-mxm8z6oy';
+const CACHE = 'syl-mxmahega';
 const SHELL = '/Havivons-apps/web/seeyoulater/';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll([SHELL, '/Havivons-apps/web/seeyoulater/manifest.webmanifest'])).then(() => self.skipWaiting()));
