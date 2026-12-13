@@ -1147,8 +1147,8 @@ button, select, input { font: inherit; color: inherit; }
         <rect x="52" y="80" width="44" height="12" rx="4" fill="none" stroke="var(--line-strong)" stroke-width="1.2"/>
         <rect x="104" y="80" width="44" height="12" rx="4" fill="none" stroke="var(--line-strong)" stroke-width="1.2" stroke-dasharray="3 2"/>
       </svg>
-      <h2 class="empty-title">בחרו פרשה ולחצו על „צור שאלון לפרשה“</h2>
-      <p class="empty-text">כל ילד מקבל עד חמש שאלות ברמה שלו, מעורבבות עם השאלות של האחים. בכל עמוד מודפס יש עשר שאלות, ואפשר ליצור שאלון חדש כמה פעמים שרוצים.</p>
+      <h2 class="empty-title">בחרו פרשה והשאלון ייווצר מיד</h2>
+      <p class="empty-text">כל ילד מקבל עד חמש שאלות ברמה שלו, מעורבבות עם השאלות של האחים. בכל עמוד מודפס יש עשר שאלות, ולחיצה על „צור שאלון לפרשה“ מכינה שאלון חדש לאותה פרשה.</p>
     </section>
 
     <div id="quiz" class="quiz"></div>
@@ -21065,6 +21065,7 @@ button, select, input { font: inherit; color: inherit; }
   const LOAD_TIMEOUT_MS = 15000;
   const PRINT_FONT_WAIT_MS = 1500;
   const PRINT_COOLDOWN_MS = 1000;
+  const SELECT_KEY_MS = 600; // a `change` this soon after a key on the select came from the keyboard
   const STALE_MSG = "פרטי המשפחה השתנו — לחצו על 'צור שאלון' לעדכון";
 
   const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -22006,7 +22007,14 @@ button, select, input { font: inherit; color: inherit; }
       return null;
     }
 
+    /** Drops a quiz still loading (its result is ignored) — a newer request, or a blocked one, wins. */
+    function cancelPending() {
+      requestNo++;
+      setBusy(false);
+    }
+
     function onGenerateClick() {
+      cancelPending();
       const fam = familyForGenerate();
       if (!fam) return;
       const id = ui.select.value;
@@ -22016,6 +22024,20 @@ button, select, input { font: inherit; color: inherit; }
         return;
       }
       generate(id, randomSeed(), fam, { scroll: true });
+    }
+
+    /* Choosing a parasha creates its quiz right away (the button then makes another one).
+     * Arrow keys on a closed <select> fire `change` on every step, so a keyboard change makes the
+     * quiz without scrolling to it — the page doesn't jump while the user is still stepping. */
+    let lastSelectKey = 0;
+    function onParashaChosen() {
+      const id = ui.select.value;
+      if (!id) return;
+      storageSet(STORAGE_KEY, id);
+      cancelPending();
+      const fam = familyForGenerate();
+      if (!fam) return;
+      generate(id, randomSeed(), fam, { scroll: Date.now() - lastSelectKey > SELECT_KEY_MS });
     }
 
     /* setup */
@@ -22030,9 +22052,8 @@ button, select, input { font: inherit; color: inherit; }
     applyAnswers();
     updateControls();
 
-    ui.select.addEventListener("change", () => {
-      if (ui.select.value) storageSet(STORAGE_KEY, ui.select.value);
-    });
+    ui.select.addEventListener("keydown", () => { lastSelectKey = Date.now(); });
+    ui.select.addEventListener("change", onParashaChosen);
     if (ui.gen) ui.gen.addEventListener("click", onGenerateClick);
     if (ui.reshuffle) ui.reshuffle.addEventListener("click", onGenerateClick);
     if (ui.print) {

@@ -138,10 +138,10 @@
       "category": "game",
       "order": 12,
       "version": null,
-      "updated": "2026-11-14",
+      "updated": "2026-12-13",
       "download": {
         "url": "downloads/hidon.html",
-        "size": 1001594,
+        "size": 1002585,
         "type": "html"
       },
       "open": "web/hidon/"
