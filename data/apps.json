@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-13",
+  "generated": "2026-12-14",
   "apps": [
     {
       "id": "pigeon",
@@ -233,11 +233,11 @@
       "id": "seeyoulater",
       "category": "android",
       "order": 20,
-      "version": "1.0.61",
-      "updated": "2026-12-13",
+      "version": "1.0.62",
+      "updated": "2026-12-14",
       "download": {
         "url": "downloads/seeyoulater.apk",
-        "size": 57732889,
+        "size": 57734841,
         "type": "apk"
       },
       "open": "https://havivon.github.io/Havivons-apps/web/seeyoulater/"
