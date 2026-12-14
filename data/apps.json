@@ -233,11 +233,11 @@
       "id": "seeyoulater",
       "category": "android",
       "order": 20,
-      "version": "1.0.62",
+      "version": "1.0.63",
       "updated": "2026-12-14",
       "download": {
         "url": "downloads/seeyoulater.apk",
-        "size": 57734841,
+        "size": 57603785,
         "type": "apk"
       },
       "open": "https://havivon.github.io/Havivons-apps/web/seeyoulater/"
