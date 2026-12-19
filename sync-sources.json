@@ -239,6 +239,23 @@
         "kind": "commit",
         "repo": "havivon/newgame"
       }
+    },
+    "yamshich-kvodo": {
+      "category": "game",
+      "order": 22,
+      "_comment": "Static web game in its own repo; the rooms run on Supabase, so the copy hosted here works as is.",
+      "remote": {
+        "kind": "commit",
+        "repo": "havivon/Tobecontinue-",
+        "host": {
+          "to": "web/yamshich-kvodo",
+          "drop": [
+            "README.md",
+            "sql/schema.sql",
+            ".nojekyll"
+          ]
+        }
+      }
     }
   }
 }

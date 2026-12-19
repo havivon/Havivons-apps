@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-17",
+  "generated": "2026-12-19",
   "apps": [
     {
       "id": "pigeon",
@@ -249,6 +249,14 @@
       "open": "https://kama-zman-avar.onrender.com/",
       "updated": "2026-11-25",
       "download": null
+    },
+    {
+      "id": "yamshich-kvodo",
+      "category": "game",
+      "order": 22,
+      "updated": "2026-12-18",
+      "download": null,
+      "open": "web/yamshich-kvodo/"
     }
   ]
 }

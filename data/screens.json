@@ -471,5 +471,30 @@
         "caption": "סוף המשחק: פודיום ותעודות הצטיינות"
       }
     ]
+  },
+  "yamshich-kvodo": {
+    "icon": "apps/yamshich-kvodo/icon.png",
+    "screens": [
+      {
+        "src": "apps/yamshich-kvodo/screens/01.webp",
+        "caption": "מסך הפתיחה: פותחים חדר או מצטרפים עם קוד"
+      },
+      {
+        "src": "apps/yamshich-kvodo/screens/02.webp",
+        "caption": "משחק מילים: רואים רק את שלוש המילים האחרונות וממשיכים"
+      },
+      {
+        "src": "apps/yamshich-kvodo/screens/03.webp",
+        "caption": "החשיפה: הסיפור המלא, כל קטע בצבע של מי שכתב"
+      },
+      {
+        "src": "apps/yamshich-kvodo/screens/04.webp",
+        "caption": "משחק ציור: רואים רק את התחתית של הציור הקודם"
+      },
+      {
+        "src": "apps/yamshich-kvodo/screens/05.webp",
+        "caption": "בסוף כל החלקים מתחברים לציור אחד, וכל הציורים על מסך אחד"
+      }
+    ]
   }
 }
