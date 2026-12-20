@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-19",
+  "generated": "2026-12-20",
   "apps": [
     {
       "id": "pigeon",
@@ -254,7 +254,7 @@
       "id": "yamshich-kvodo",
       "category": "game",
       "order": 22,
-      "updated": "2026-12-18",
+      "updated": "2026-12-20",
       "download": null,
       "open": "web/yamshich-kvodo/"
     }
