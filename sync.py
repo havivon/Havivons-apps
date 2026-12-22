@@ -265,6 +265,30 @@ def host_repo(app_id, r, entry):
         entry.pop("site_download", None)
 
 
+# The anonymous visit counter (assets/stats.js, shown on stats.html). It goes only into the hosted copies: the
+# downloads stay without it, and the host check keeps a copy opened from disk from loading anything.
+COUNTER = ("<script>if(location.hostname==='havivon.github.io'){var hv=document.createElement('script');hv.async=true;"
+           "hv.dataset.app='%s';hv.src='https://havivon.github.io/Havivons-apps/assets/stats.js';document.head.appendChild(hv)}</script>")
+OWN_COUNTER = ("chkobba", "chkobba-preview")  # reports by itself; stats.html reads those numbers too
+
+
+def add_counter():
+    """Put the counter into every page under web/<id>/ that lacks it (a fresh copy or build has none)."""
+    for page in glob.glob(os.path.join(ROOT, "web", "**", "*.html"), recursive=True):
+        app_id = os.path.relpath(page, os.path.join(ROOT, "web")).split(os.sep)[0]
+        with open(page, "rb") as f:
+            html = f.read()
+        if app_id in OWN_COUNTER or b"Havivons-apps/assets/stats.js" in html:
+            continue
+        # right after the first <meta charset>, which every page has in its head
+        done, n = re.subn(rb"<meta charset[^>]*>", lambda m: m.group(0) + (COUNTER % app_id).encode(), html, count=1, flags=re.I)
+        if not n:
+            print(f"  {app_id}: no <meta charset> in {os.path.basename(page)}, visits are not counted there")
+            continue
+        with open(page, "wb") as f:
+            f.write(done)
+
+
 def main(argv):
     push = "--push" in argv
     only = [a for a in argv if not a.startswith("--")]
@@ -301,6 +325,7 @@ def main(argv):
         except Exception as e:  # keep going; one broken source should not block the rest
             print(f"  {app_id}: FAILED ({e})")
 
+    add_counter()
     apps = sorted((catalog[i] for i in sources), key=lambda a: a["order"])
     previous = load(CATALOG, {})
     # keep the old date when nothing changed, so a scheduled run makes no empty commit

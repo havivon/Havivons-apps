@@ -11,6 +11,9 @@ const CATEGORIES = {
 
 const DOWNLOAD_LABEL = { apk: 'הורדת APK', html: 'הורדת הקובץ', zip: 'הורדה (ZIP)', exe: 'הורדת מתקין', msi: 'הורדת מתקין' };
 
+// added to the privacy text of every app that runs on a site
+const COUNTED = 'באתר עצמו נספרות כניסות באופן אנונימי (מספר אקראי בדפדפן, סוג המכשיר והמדינה), בלי מה שכתבתם או שמרתם.';
+
 // ---------- theme ----------
 const Theme = {
   init() {
@@ -125,22 +128,22 @@ function iconHtml(app, size) {
 function actionButtons(app, { compact = false } = {}) {
   const out = [];
   if (app.store) {
-    out.push(`<a class="btn btn-primary" href="${esc(app.store)}" target="_blank" rel="noopener"><i data-lucide="store"></i>להורדה מ-Google Play</a>`);
+    out.push(`<a class="btn btn-primary" data-hit="download" href="${esc(app.store)}" target="_blank" rel="noopener"><i data-lucide="store"></i>להורדה מ-Google Play</a>`);
   }
   if (app.download && !app.store) {
     const label = DOWNLOAD_LABEL[app.download.type] || 'הורדה';
     const size = app.download.size && !compact ? ` <span class="opacity-75 text-sm">· ${fmtSize(app.download.size)}</span>` : '';
-    out.push(`<a class="btn btn-primary" href="${esc(withVersion(app.download.url, app))}" download><i data-lucide="download"></i>${label}${size}</a>`);
+    out.push(`<a class="btn btn-primary" data-hit="download" href="${esc(withVersion(app.download.url, app))}" download><i data-lucide="download"></i>${label}${size}</a>`);
   }
   if (app.apk) {
-    out.push(`<a class="btn btn-ghost" href="${esc(withVersion(app.apk.url, app))}" download><i data-lucide="smartphone"></i>אפליקציה לאנדרואיד (APK)${app.apk.size && !compact ? ` <span class="opacity-75 text-sm">· ${fmtSize(app.apk.size)}</span>` : ''}</a>`);
+    out.push(`<a class="btn btn-ghost" data-hit="download" href="${esc(withVersion(app.apk.url, app))}" download><i data-lucide="smartphone"></i>אפליקציה לאנדרואיד (APK)${app.apk.size && !compact ? ` <span class="opacity-75 text-sm">· ${fmtSize(app.apk.size)}</span>` : ''}</a>`);
   }
   if (app.site_download) {
-    out.push(`<a class="btn btn-ghost" href="${esc(withVersion(app.site_download.url, app))}" download><i data-lucide="folder-down"></i>הורדת האתר (ZIP)${app.site_download.size ? ` <span class="opacity-75 text-sm">· ${fmtSize(app.site_download.size)}</span>` : ''}</a>`);
+    out.push(`<a class="btn btn-ghost" data-hit="download" href="${esc(withVersion(app.site_download.url, app))}" download><i data-lucide="folder-down"></i>הורדת האתר (ZIP)${app.site_download.size ? ` <span class="opacity-75 text-sm">· ${fmtSize(app.site_download.size)}</span>` : ''}</a>`);
   }
   if (app.open) {
     const cls = app.download || app.store ? 'btn btn-ghost' : 'btn btn-primary';
-    out.push(`<a class="${cls}" href="${esc(app.open)}" target="_blank" rel="noopener"><i data-lucide="external-link"></i>פתח באתר</a>`);
+    out.push(`<a class="${cls}" data-hit="open" href="${esc(app.open)}" target="_blank" rel="noopener"><i data-lucide="external-link"></i>פתח באתר</a>`);
   }
   if (!out.length) out.push(`<span class="btn btn-ghost cursor-default muted"><i data-lucide="hourglass"></i>בקרוב להורדה</span>`);
   return out.join('');
@@ -159,6 +162,7 @@ function icons() { if (window.lucide) lucide.createIcons(); }
 
 // ---------- home ----------
 function renderHome() {
+  countHit('home', 'visit');
   let apps = [];
   const grid = document.getElementById('grid');
   const empty = document.getElementById('empty');
@@ -219,7 +223,17 @@ function renderApp() {
   setupLightbox();
   backToList();
   loadApps(drawApp);
+  // download / open buttons (auxclick: the middle button opens a tab too)
+  const count = (e) => {
+    const b = e.target.closest('[data-hit]');
+    if (b && currentApp && e.button !== 2) countHit(currentApp.id, b.dataset.hit);
+  };
+  document.getElementById('app').addEventListener('click', count);
+  document.getElementById('app').addEventListener('auxclick', count);
 }
+
+// anonymous statistics (assets/stats.js); the page works the same without them
+function countHit(id, kind) { if (window.hvHit) hvHit(id, kind); }
 
 // "All apps" returns to the list that is already in the history (same place, filter and
 // search) instead of loading it again.
@@ -290,7 +304,7 @@ function drawApp(apps, fromSaved) {
       <aside class="lg:col-span-2 space-y-4 reveal">
         ${app.requirements ? infoBox('cpu', 'דרישות', app.requirements) : ''}
         ${app.install_notes ? infoBox('package-open', 'איך מתקינים', app.install_notes) : ''}
-        ${app.privacy ? infoBox('shield-check', 'פרטיות', app.privacy) : ''}
+        ${app.privacy ? infoBox('shield-check', 'פרטיות', app.privacy + (app.open ? ' ' + COUNTED : '')) : ''}
       </aside>
     </section>
 
@@ -318,6 +332,7 @@ function drawApp(apps, fromSaved) {
       </div>
     </section>`;
 
+  if (!currentApp) countHit(app.id, 'page');
   currentApp = app;
   icons();
   revealOnScroll();
