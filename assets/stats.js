@@ -1,5 +1,5 @@
-// Anonymous visit counter for all of Havivon's sites. The numbers are shown on visits.html;
-// the database side is stats/schema.sql.
+// Anonymous visit counter for all of Havivon's sites. The numbers are shown only in the owner's
+// private app, not on the site.
 //
 // Every site loads this file with data-app="<id>" (sync.py adds the tag to web/<id>/). Sent: a random id
 // kept in this browser, the app, the page's file name, device type, browser, system and the referring host.
@@ -12,6 +12,15 @@
   var tag = document.currentScript;
 
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  // ?hv-count=off leaves this browser out of the numbers, ?hv-count=on counts it again (links in the owner's app)
+  var choice = /[?&]hv-count=(on|off)\b/.exec(location.search);
+  if (choice) {
+    try {
+      if (choice[1] === 'off') localStorage.setItem('hv-stats-off', '1'); else localStorage.removeItem('hv-stats-off');
+      setTimeout(function () { alert(choice[1] === 'off' ? 'הכניסות מהדפדפן הזה לא ייספרו יותר.' : 'הכניסות מהדפדפן הזה נספרות שוב.'); }, 300);
+    } catch (e) {}
+  }
 
   function visitor() {
     var id = read('hv-visitor');
