@@ -496,5 +496,30 @@
         "caption": "בסוף כל החלקים מתחברים לציור אחד, וכל הציורים על מסך אחד"
       }
     ]
+  },
+  "maasrot": {
+    "icon": "apps/maasrot/icon.png",
+    "screens": [
+      {
+        "src": "apps/maasrot/screens/01.webp",
+        "caption": "בוחרים מה מעשרים, אפשר כמה סוגים יחד"
+      },
+      {
+        "src": "apps/maasrot/screens/02.webp",
+        "caption": "הנוסח: משפט, הסבר ואיור של החלק שנקבע"
+      },
+      {
+        "src": "apps/maasrot/screens/03.webp",
+        "caption": "המטבע שלי: כמה חילולים נשארו"
+      },
+      {
+        "src": "apps/maasrot/screens/04.webp",
+        "caption": "אותו נוסח במצב כהה"
+      },
+      {
+        "src": "apps/maasrot/screens/05.webp",
+        "caption": "תצוגת מחשב"
+      }
+    ]
   }
 }

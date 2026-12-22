@@ -256,6 +256,20 @@
           ]
         }
       }
+    },
+    "maasrot": {
+      "category": "web",
+      "order": 23,
+      "path": "F:/My Projects/Maasrot/site",
+      "host": {
+        "to": "web/maasrot",
+        "files": [
+          "*.html",
+          "*.js",
+          "*.css",
+          "icon.svg"
+        ]
+      }
     }
   }
 }
