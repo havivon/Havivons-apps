@@ -456,18 +456,22 @@
       },
       {
         "src": "apps/kama-zman/screens/02.webp",
-        "caption": "הסופר המבולבל: סופר בקול, ולא נכון"
+        "caption": "הסופר המבולבל: סופר בקול, ומתבלבל"
       },
       {
         "src": "apps/kama-zman/screens/03.webp",
-        "caption": "ברווז בלחץ: בטוח שעכשיו. כל הזמן."
+        "caption": "השכן נוחר: נחירות בלי שום קצב קבוע"
       },
       {
         "src": "apps/kama-zman/screens/04.webp",
-        "caption": "תוצאות הסיבוב: מי הקדים, מי איחר, ומשפט לכל משתתף"
+        "caption": "שעון קוקו מבולבל: קורא מתי שבא לו"
       },
       {
         "src": "apps/kama-zman/screens/05.webp",
+        "caption": "תוצאות הסיבוב: מי הקדים, מי איחר, ומשפט לכל משתתף"
+      },
+      {
+        "src": "apps/kama-zman/screens/06.webp",
         "caption": "סוף המשחק: פודיום ותעודות הצטיינות"
       }
     ]
