@@ -1,4 +1,4 @@
-// stats.html: the owner's view of the visit statistics. Uses loadApps, iconHtml, esc, icons from site.js.
+// visits.html: the owner's view of the visit statistics. Uses loadApps, iconHtml, esc, icons from site.js.
 const API = 'https://ixxrrqvfnwinmrngqgqp.supabase.co/rest/v1/rpc/';
 const API_KEY = 'sb_publishable_z0zWXgNAh3yjLuEXWrSFaA_6dP-wCTr'; // public: reading needs the password's token
 const TOKEN_KEY = 'hv-stats-token';

@@ -1,4 +1,4 @@
--- Visit statistics for all of Havivon's sites (stats.html shows them, assets/stats.js records them).
+-- Visit statistics for all of Havivon's sites (visits.html shows them, assets/stats.js records them).
 -- Everything lives in its own schema, "stats", next to the other things in the same Supabase project.
 -- Kept per hit: a random browser id, the app, the page path and coarse facts. No IP, no name, no full address.
 -- The tables are closed to the public API; only the public.stats_* functions below reach them.
@@ -25,7 +25,7 @@ create index if not exists hits_at on stats.hits (at);
 create index if not exists hits_app_at on stats.hits (app, at);
 create index if not exists hits_visitor_at on stats.hits (visitor, at);
 
--- one row: the owner's password (bcrypt) and until when it may be chosen on stats.html
+-- one row: the owner's password (bcrypt) and until when it may be chosen on visits.html
 create table if not exists stats.owner (
   one boolean primary key default true check (one),
   pass_hash text,
@@ -250,7 +250,7 @@ grant execute on function public.stats_hit(uuid, text, text, text, text, text, t
   public.stats_setup(text), public.stats_login(text), public.stats_logout(text), public.stats_report(text, text, integer)
   to anon, authenticated;
 
--- The password is chosen by the owner on stats.html, once, while setup_until has not passed.
+-- The password is chosen by the owner on visits.html, once, while setup_until has not passed.
 -- Forgot it? Run this line again and choose a new one on the page (it also signs every device out):
 --   delete from stats.sessions; update stats.owner set pass_hash = null, setup_until = now() + interval '1 day';
 insert into stats.owner (one) values (true) on conflict do nothing;

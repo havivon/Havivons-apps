@@ -265,11 +265,11 @@ def host_repo(app_id, r, entry):
         entry.pop("site_download", None)
 
 
-# The anonymous visit counter (assets/stats.js, shown on stats.html). It goes only into the hosted copies: the
+# The anonymous visit counter (assets/stats.js, shown on visits.html). It goes only into the hosted copies: the
 # downloads stay without it, and the host check keeps a copy opened from disk from loading anything.
 COUNTER = ("<script>if(location.hostname==='havivon.github.io'){var hv=document.createElement('script');hv.async=true;"
            "hv.dataset.app='%s';hv.src='https://havivon.github.io/Havivons-apps/assets/stats.js';document.head.appendChild(hv)}</script>")
-OWN_COUNTER = ("chkobba", "chkobba-preview")  # reports by itself; stats.html reads those numbers too
+OWN_COUNTER = ("chkobba", "chkobba-preview")  # reports by itself; visits.html reads those numbers too
 
 
 def add_counter():

@@ -1,4 +1,4 @@
-// Anonymous visit counter for all of Havivon's sites. The numbers are shown on stats.html;
+// Anonymous visit counter for all of Havivon's sites. The numbers are shown on visits.html;
 // the database side is stats/schema.sql.
 //
 // Every site loads this file with data-app="<id>" (sync.py adds the tag to web/<id>/). Sent: a random id
