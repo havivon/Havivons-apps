@@ -57,7 +57,7 @@ main{overflow-x:clip}
 .head p{color:var(--soft);max-width:44ch}
 .backlink{align-self:flex-start;display:inline-flex;align-items:center;gap:2px;min-height:44px;font-weight:600;margin-bottom:-14px}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}
-.tile{min-height:132px;padding:14px 4px 10px;background:var(--paper);border-radius:60px 60px 6px 6px;box-shadow:var(--shade);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-weight:700;line-height:1.2;text-align:center;transition:transform .18s,background .25s,color .25s,box-shadow .18s}
+.tile{min-height:132px;padding:20px 4px 12px;background:var(--paper);border-radius:60px 60px 6px 6px;box-shadow:var(--shade);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;font-weight:700;line-height:1.2;text-align:center;transition:transform .18s,background .25s,color .25s,box-shadow .18s}
 .tile small{font-weight:400;font-size:14px}
 .tile:hover,.option:hover{transform:translateY(-3px);box-shadow:var(--lift)}
 .tile[aria-pressed=true]{background:#14474E;color:#FFFDF8}
