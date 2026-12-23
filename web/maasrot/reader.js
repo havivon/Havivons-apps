@@ -1,7 +1,7 @@
-import * as e from './engine.js?v=4';
-import { build, METHODS } from './texts.js?v=4';
-import { diagram, birds, lucide } from './art.js?v=4';
-import { visit, prefs, purse, today, chrome, roomFor } from './ui.js?v=4';
+import * as e from './engine.js?v=5';
+import { build, METHODS } from './texts.js?v=5';
+import { diagram, birds, lucide } from './art.js?v=5';
+import { visit, prefs, purse, today, chrome, roomFor } from './ui.js?v=5';
 
 chrome('nusach.html');
 const S = visit.get(), P = prefs.get(), DAY = today();
@@ -19,7 +19,7 @@ function start() {
   let whole = false, at = -1;
 
   const KIND = { sheni: 'מעשר שני', ani: 'מעשר עני', both: 'ספק מעשר שני או עני', revai: 'פדיון רבעי' };
-  const line = `${KIND[v.status]}${v.revai === 'doubt' ? ', ספק רבעי' : ''}, ${S.ids.some(id => e.byId[id].many) ? 'כמה מינים' : S.ids.length > 1 ? S.ids.length + ' מינים' : e.byId[S.ids[0]].name}, נוסח ${METHODS[P.method].short}`;
+  const line = `${v.mixed ? 'מעשר שני ומעשר עני' : KIND[v.status]}${v.revai === 'doubt' ? ', ספק רבעי' : ''}, ${S.ids.some(id => e.byId[id].many) ? 'כמה מינים' : S.ids.length > 1 ? S.ids.length + ' מינים' : e.byId[S.ids[0]].name}, נוסח ${METHODS[P.method].short}`;
   const say = s => `<p class="say" lang="he">${s.say.map(p => typeof p === 'string' ? p : `<span class="gloss">${p.gloss}</span>`).join('')}</p>`;
 
   box.innerHTML = `<div class="readbar"><button type="button" id="back">${lucide('back')}חזרה</button><span id="count" aria-live="polite"></span><span class="dots" aria-hidden="true">${steps.map(() => '<i></i>').join('')}</span></div>
@@ -46,8 +46,8 @@ function start() {
     $('.dots').hidden = list || done;
     box.querySelectorAll('.dots i').forEach((d, i) => d.classList.toggle('on', i <= at));
     card.innerHTML = done ? finish() : list
-      ? `<h1 tabindex="-1">${v.status === 'revai' ? 'נוסח הפדיון' : 'נוסח ההפרשה'}</h1><p>${line}</p><div class="whole">${steps.map(s => `<div><h2>${s.title}</h2><p class="why">${s.note}</p>${say(s)}</div>`).join('')}</div>`
-      : `<h1 tabindex="-1">${steps[at].title}</h1>${at === 0 ? `<p>${line}</p>` : ''}<p class="note">${steps[at].note}</p>${say(steps[at])}`;
+      ? `<h1 tabindex="-1">${v.status === 'revai' ? 'נוסח הפדיון' : 'נוסח ההפרשה'}</h1><p>${line}</p><p>האותיות הגדולות הן הנוסח. ההסברים שמעליהן לא נאמרים.</p><div class="whole">${steps.map(s => `<div><h2>${s.title}</h2><p class="why">${s.note}</p>${say(s)}</div>`).join('')}</div>`
+      : `<h1 tabindex="-1">${steps[at].title}</h1>${at === 0 ? `<p>${line}</p><p>קוראים קודם את ההסבר שמעל כל משפט, ואז אומרים את המשפט בפה. חשוב להבין מה אומרים: יש פוסקים שלדעתם אמירה בלי הבנה לא מועילה.</p>` : ''}<p class="note">${steps[at].note}</p>${say(steps[at])}`;
     $('#next').hidden = done; $('.tools').hidden = done;
     $('#next').textContent = list ? 'אמרתי הכול' : at === LAST - 1 ? 'אמרתי, סיימתי' : 'אמרתי, הלאה';
     $('#mode').textContent = whole ? 'משפט אחר משפט' : 'כל הנוסח ברצף';
@@ -64,9 +64,10 @@ function start() {
       : '<p class="note">רוצים שהאתר יספור את החילולים ויזהיר לפני שהמטבע מתמלא? <a href="matbea.html">להגדיר את המטבע שלי</a></p>';
   }
   function finish() {
-    const revai = v.status === 'revai', give = v.certain && !revai ? `<li><b>מעשר ראשון ללוי:</b> עשירית מהפירות, למנהג הנותנים בפועל.</li>${v.status !== 'sheni' ? `<li><b>מעשר עני לעני:</b> עשירית מהנשאר${v.status === 'both' ? ', אם מתברר שזו שנת מעשר עני' : ''}.</li>` : ''}<li>איך נותנים, או איך מקיימים זאת דרך קרן: שואלים רב.</li>` : '';
+    const revai = v.status === 'revai', ani = v.items.filter(i => i.status === 'ani').map(i => e.byId[i.id].name);
+    const give = v.certain && !revai ? `<li><b>מעשר ראשון שייך ללוי${ani.length ? ', ומעשר עני לעניים' : ''}.</b> יש שנותנים בפועל בערך עשירית מהפירות ללוי${ani.length ? `, ובשנת מעשר עני עוד עשירית מהנשאר לנזקקים (${ani.join(', ')})` : ''}. מה נוהגים בגינה פרטית? שואלים רב.</li>` : '';
     return `${birds()}<h1 tabindex="-1">סיימנו, בתיאבון!</h1><p>${revai ? 'הפירות שנפדו מותרים באכילה. פירות שייקטפו בהמשך צריכים פדיון נוסף.' : 'הפירות מותרים באכילה. נשאר רק לסדר את מה שבצד.'}</p>
-      <ul class="list" style="text-align:start">${revai ? '' : '<li><b>מה שהונח בצד אסור באכילה.</b> עוטפים אותו בשתי עטיפות ומניחים בפח.</li>'}${v.redeem && S.coin === 'own' ? '<li>מחזירים את המטבע למקומו המסומן.</li>' : ''}${give}</ul>
+      <ul class="list" style="text-align:start">${revai ? '' : '<li><b>מה שהונח בצד אסור באכילה.</b> עוטפים אותו בשתי שקיות ומניחים בפח.</li>'}${v.redeem && S.coin === 'own' ? '<li>מחזירים את המטבע למקומו המסומן.</li>' : ''}${give}</ul>
       <div id="coin" style="width:100%">${coinLine()}</div><button type="button" class="quiet" id="again">לעשר עוד פירות</button>`;
   }
   function bindFinish() {
@@ -77,6 +78,7 @@ function start() {
     $('#again').onclick = () => { visit.clear(); location.href = 'index.html'; };
   }
   addEventListener('hashchange', show);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && today() !== DAY) location.href = 'index.html'; });
   show();
   // keep the screen on while the text is being said
   navigator.wakeLock?.request('screen').catch(() => {});

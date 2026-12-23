@@ -90,6 +90,12 @@ main{overflow-x:clip}
 .quiet{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;text-decoration:underline;text-underline-offset:4px;padding:0 6px}
 .sheet{background:var(--paper);border-radius:8px;box-shadow:var(--shade);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
 .note{background:var(--note);border-radius:6px;padding:14px 16px}
+.intro{background:var(--note);border-radius:6px;padding:0 16px}
+.intro summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center;list-style:none}
+.intro summary::-webkit-details-marker{display:none}
+.intro summary::after{content:'+';margin-inline-start:auto;font-size:24px;color:var(--title)}
+.intro[open] summary::after{content:'−'}
+.intro p{padding-bottom:14px}
 .warn{background:#7A3E86;color:#FFFDF8;border-radius:8px;padding:14px 18px;box-shadow:var(--shade)}
 .facts{display:grid;gap:12px}
 .facts div{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:start}

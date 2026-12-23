@@ -1,7 +1,7 @@
-import * as e from './engine.js?v=4';
-import { EMPTYING } from './texts.js?v=4';
-import { coin } from './art.js?v=4';
-import { purse, today, chrome, chip } from './ui.js?v=4';
+import * as e from './engine.js?v=5';
+import { EMPTYING } from './texts.js?v=5';
+import { coin } from './art.js?v=5';
+import { purse, today, chrome, chip } from './ui.js?v=5';
 
 chrome('matbea.html');
 const page = document.querySelector('.page');
@@ -11,7 +11,7 @@ let ask = false;
 function show(focus) {
   const c = purse.get(), on = purse.has(), total = e.coinLeft({ ...c, used: 0 }), left = e.coinLeft(c), b = e.nextBiur(today());
   const old = today() - Math.floor(Date.parse(c.date) / 864e5) > 60;
-  page.innerHTML = `<div class="head"><h1>המטבע שלי</h1><p>מונה אישי לחילולי מעשר שני ורבעי. נשמר רק במכשיר הזה, ולא נשלח לשום מקום.</p></div>
+  page.innerHTML = `<div class="head"><h1>המטבע שלי</h1><p>בכל פעם שמעשרים, מעבירים אל המטבע קדושה בשווי קטן (״חילול״). המונה סופר כמה פעמים עוד אפשר. הוא נשמר רק במכשיר הזה.</p></div>
     <div class="coinbox">${coin(total, left)}<p class="count" aria-live="polite"><b>${left}</b>${left === 1 ? 'חילול נשאר' : 'חילולים נשארו'}</p></div>
     ${on && left === 0 ? '<p class="warn">המטבע מלא. לפני החילול הבא מפנים אותו או מייחדים מטבע אחר.</p>' : on && left <= 3 ? '<p class="warn">המטבע כמעט מלא. כדאי להכין את הפינוי.</p>' : ''}
     <div class="row"><button type="button" class="cta" id="add"${left ? '' : ' disabled'}>רישום חילול</button>${c.log.length ? '<button type="button" class="quiet" id="undo">ביטול הרישום האחרון</button>' : ''}${ask ? '' : '<button type="button" class="quiet" id="reset">איפוס המטבע</button>'}</div>
@@ -23,10 +23,10 @@ function show(focus) {
       <fieldset class="field"><legend>שווי המטבע</legend><div class="seg">${COINS.map(([v, n]) => chip(v, n, c.value === v)).join('')}</div></fieldset>
       <div class="field"><label for="done">כמה חילולים כבר נעשו עליו?</label><input id="done" type="number" inputmode="numeric" min="0" max="500" value="${Math.round(c.used / e.redemptionCost(c.peruta))}"></div>
       <div class="field"><label for="peruta">שווי פרוטה, באגורות</label><input id="peruta" type="number" inputmode="decimal" min="1" max="500" step="0.1" value="${c.peruta}"><p>${old ? '<b>הערך לא עודכן יותר מחודשיים.</b> ' : ''}עודכן ב־${e.civilText(Math.floor(Date.parse(c.date) / 864e5))}. השווי משתנה עם מחיר הכסף. <a href="https://bhl.org.il/tools/%D7%A9%D7%95%D7%95%D7%94-%D7%A4%D7%A8%D7%95%D7%98%D7%94-%D7%9B%D7%99%D7%95%D7%9D/" target="_blank" rel="noopener">השווי היום, באתר בית המדרש להלכה</a></p></div>
-      <p class="note">החישוב מחמיר: כל חילול תופס פרוטה ורבע לכל דרגת חיוב, ופרוטה אחת תמיד נשארת במטבע. כשמעשרים יחד ירקות ופירות, למשל, נרשמות שתי דרגות.</p></div>
+      <p class="note">החישוב מחמיר: כל חילול תופס פרוטה ורבע, ופרוטה אחת תמיד נשארת במטבע. כשמעשרים יחד ירקות ופירות, או ירקות וענבים, נרשם חילול לכל קבוצה, כי החיוב שלהן שונה.</p></div>
     <div class="sheet" id="full"><h2>כשהמטבע מתמלא</h2>${EMPTYING(26)}
       <div class="row"><button type="button" class="quiet" id="done-empty">פיניתי, לאפס את המונה</button></div></div>
-    <div class="sheet"><h2>ביעור מעשרות</h2><p>בערב פסח של השנה הרביעית והשביעית מבערים את המעשר השני שבמטבע. הפעם הבאה: <b>ערב פסח ${e.gematria(b.y)}</b> (${e.civilText(b.day)}).</p></div>`;
+    <div class="sheet"><h2>ביעור מעשרות</h2><p>פעמיים בכל שבע שנים, בערב פסח, מפנים את המטבע גם אם לא התמלא. הפעם הבאה: <b>ערב פסח ${e.gematria(b.y)}</b> (${e.civilText(b.day)}).</p></div>`;
 
   const $ = id => document.getElementById(id), put = (x, f) => { purse.set({ ...purse.get(), before: null, ...x }); show(f); };
   // the count before the reset is kept until the next change, so a slip can be taken back

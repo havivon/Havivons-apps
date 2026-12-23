@@ -1,7 +1,7 @@
-import * as e from './engine.js?v=4';
-import { METHODS, DEFAULT_METHOD, EMPTYING } from './texts.js?v=4';
-import { scene, icon, diagram, lucide } from './art.js?v=4';
-import { visit, prefs, purse, today, chrome, option, chip, roomFor } from './ui.js?v=4';
+import * as e from './engine.js?v=5';
+import { METHODS, DEFAULT_METHOD, EMPTYING } from './texts.js?v=5';
+import { scene, icon, diagram, lucide } from './art.js?v=5';
+import { visit, prefs, purse, today, chrome, option, chip, roomFor } from './ui.js?v=5';
 
 chrome('index.html');
 const S = visit.get(), P = prefs.get(), DAY = today();
@@ -21,7 +21,7 @@ const STEPS = {
   species: { need: () => S.cats.join() !== 'etrog', done: () => S.cats.every(c => S.ids.some(id => e.byId[id].cat === c)) },
   source: { need: () => true, done: () => !!S.source },
   age: { need: () => e.needsAge(S.ids, S.source), done: () => !!S.age },
-  sapling: { need: () => S.age === 'revai' && e.needsAge(S.ids, S.source) && !S.ids.some(id => e.byId[id].orlahDoubt), done: () => !!S.sapling },
+  sapling: { need: () => S.age === 'revai' && S.source !== 'indoor' && e.needsAge(S.ids, S.source) && !S.ids.some(id => e.byId[id].orlahDoubt), done: () => !!S.sapling },
   method: { need: () => true, done: () => !!P.method },
   when: { need: () => questions().length > 0, done: () => questions().every(q => q.ids.every(id => S.picked[id])) },
   coin: { need: () => verdict().redeem, done: () => !!S.coin },
@@ -74,9 +74,11 @@ const toggle = (list, v) => { const i = list.indexOf(v); if (i < 0) list.push(v)
 const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 const KIND = { sheni: 'מעשר שני', ani: 'מעשר עני', both: 'ספק: מעשר שני או עני' };
 const WHY = {
-  veg: 'לפי יום הקטיף', tree: 'לפי האביב שבו הפרי התחיל לגדול', citrus: 'לפי תחילת הגידול, ובהדר יש שחוששים גם ליום הקטיף',
-  etrog: 'לפי הקטיף, סביב ט״ו בשבט', grain: 'לפי הזמן שבו הגיעו לשליש מגידולם', rice: 'נחלקו מה קובע בהם, ולכן נבדקו כל האפשרויות',
-  unknown: 'לא נמצאה הכרעה מה קובע בהם, ולכן נבדקו כל האפשרויות',
+  veg: () => 'לפי יום הקטיף', tree: () => 'לפי האביב שבו הפרי התחיל לגדול',
+  citrus: () => P.method === 'maran' ? 'לפי האביב שבו הפרי התחיל לגדול' : 'לפי תחילת הגידול, ובהדר יש שחוששים גם ליום הקטיף',
+  etrog: () => P.method === 'maran' ? 'לפי יום הקטיף, והשנה מתחלפת בט״ו בשבט' : 'לפי יום הקטיף, ויש שחוששים גם לתחילת הגידול',
+  grain: () => 'לפי הזמן שבו הגיעו לשליש מגידולם', rice: () => 'נחלקו מה קובע בהם, ולכן נבדקו כל האפשרויות',
+  unknown: () => 'לא נמצאה הכרעה מה קובע בהם, ולכן נבדקו כל האפשרויות',
 };
 const yearsText = ys => ys.length ? [...ys].sort().map(e.gematria).join(' או ') : '';
 
@@ -89,13 +91,29 @@ function periodLabel(p, i, tree) {
   return i === 0 ? `מ־${d(p.from)} והלאה` : `מ־${d(p.from)} עד ${d(p.to)}`;
 }
 
+/* ---------- the age of a tree, counted for the reader ---------- */
+const names = ids => ids.map(id => e.byId[id].name).join(', ');
+const planted = n => `${e.hebDateText(n)} (${e.civilText(n)})`;
+const ageText = r => ({
+  old: `נשתלו עד ${planted(r.old)}`,
+  revai: r.revai ? `נשתלו אחרי כן, ועד ${planted(r.revai)}` : 'פירות רבעי',
+  orlah: r.revai ? `נשתלו אחרי ${planted(r.revai)}` : 'פירות ערלה',
+});
+function ageHelp(rows) {
+  const loose = rows.filter(r => !r.revai), early = S.ids.filter(id => e.hasOrlah(id) && e.byId[id].early);
+  return `<div class="sheet"><h2>איך סופרים את השנים?</h2>
+    ${rows.length > 1 ? `<ul class="list">${rows.map(r => `<li><b>${names(r.ids)}:</b> ${r.revai ? `פירות מאביב ${r.spring}. נשתלו עד ${planted(r.old)}, עברו את השנה הרביעית. אחרי כן ועד ${planted(r.revai)}, השנה הרביעית. מאוחר יותר, שלוש השנים הראשונות.` : `נשתלו עד ${planted(r.old)}, עברו את השנה הרביעית. מאוחר יותר, שואלים רב.`}</li>`).join('')}</ul>` : loose.length ? `<p>מי שנשתל עד ${planted(loose[0].old)} כבר עבר את השנה הרביעית. נשתל מאוחר יותר? שואלים רב, כי לא ברור לאיזו שנה הפרי שייך.</p>` : `<p>לא מיום ליום. התאריכים שכאן כבר מחושבים לפירות שהתחילו לגדול באביב ${rows[0].spring}.</p>`}
+    <p>יש לכם פירות מהעונה שלפניה? מקדימים כל תאריך בשנה.${early.length ? ` ב${names(early)} הפרי מתחיל לפעמים לגדול כבר לפני ט״ו בשבט. אם זה קרה, גם אז מקדימים בשנה.` : ''}</p>
+    <p>סופרים מהיום שבו העץ נשתל אצלכם. שתיל ממשתלה יכול להיות מבוגר יותר, ולכן אם יצא לפי הספירה שהפירות אסורים, כדאי לשאול רב.</p></div>`;
+}
+
 /* ---------- shared by the two "ready" screens ---------- */
 const holyWarning = () => { const holy = e.holyNow(Date.now()); return holy ? `<p class="warn">עכשיו ${holy} בישראל. בשבת וביום טוב לא מפרישים ולא מחללים, אלא אם נאמר תנאי מבעוד יום.</p>` : ''; };
 const kindsText = v => v.items.some(i => e.byId[i.id].many) ? 'כמה מינים' : v.items.length > 1 ? `${v.items.length} מינים` : 'מין אחד';
 const fact = (title, text, to, label = 'שינוי') => `<div><dt>${title}</dt><dd>${text}</dd><button type="button" class="quiet" data-v="${to}">${label}</button></div>`;
 const readyRevai = v => head('מכינים את הפירות', 'בפדיון רבעי לא מניחים כלום בצד.') + holyWarning() +
   `<div class="sheet">${diagram('revai').replace('class="diagram"', 'class="diagram" style="margin:0 auto"')}
-  <ol class="list"><li><b>קוטפים קודם.</b> הפדיון חל רק על פירות בשלים שכבר נקטפו. מה שייקטף בהמשך צריך פדיון נוסף.</li><li>מקרבים את כל הפירות זה לזה.</li>${S.coin === 'bhl' ? '' : '<li>שמים לידכם את המטבע. אפשר להשתמש במטבע של המעשר השני.</li>'}</ol></div>
+  <ol class="list"><li><b>קוטפים קודם.</b> הפדיון חל רק על פירות בשלים שכבר נקטפו. מה שייקטף בהמשך צריך פדיון נוסף.</li><li>מקרבים את כל הפירות זה לזה.</li>${S.coin !== 'own' ? '' : '<li>שמים לידכם את המטבע. אפשר להשתמש במטבע של המעשר השני.</li>'}</ol></div>
   <div class="sheet"><dl class="facts">
   ${fact('פדיון רבעי', `<b>${v.items.map(i => e.byId[i.id].name).join(', ')}:</b> פירות השנה הרביעית. הם פטורים מתרומות ומעשרות, ולכן רק פודים אותם`, 'age')}
   ${fact('עם ברכה', 'אחת, על הפדיון', 'sapling')}
@@ -105,51 +123,52 @@ const readyRevai = v => head('מכינים את הפירות', 'בפדיון ר�
 /* ---------- screens ---------- */
 const VIEWS = {
   cats: () => head('מה מעשרים היום?', 'בוחרים, עונים על כמה שאלות קצרות, ומקבלים את הנוסח המדויק. אפשר לבחור כמה סוגים.') +
-    `<div class="tiles">${e.CATS.map(c => `<button type="button" class="tile" data-v="${c.id}" aria-pressed="${S.cats.includes(c.id)}">${icon(c.art)}<span>${c.name}</span>${c.sub ? `<small>${c.sub}</small>` : ''}</button>`).join('')}</div>` + cta('', true),
+    `<details class="intro"><summary>פעם ראשונה? כך זה עובד</summary><p>פירות וירקות שגדלו בארץ ועוד לא עישרו אותם אסורים באכילה. כדי להתיר אותם מניחים בצד קצת יותר מאחוז אחד, אומרים נוסח קצר, ומעבירים את הקדושה של חלק מהפירות אל מטבע.</p><p>מה שקניתם בחנות עם תעודת כשרות בתוקף כבר מעושר. האתר מיועד בעיקר לפירות מהגינה, משכן או מחבר, או מחנות בלי תעודה.</p><p>מילה לא מוכרת? <a href="mekorot.html#milon">כאן יש הסבר קצר לכל מילה</a>.</p></details><div class="tiles">${e.CATS.map(c => `<button type="button" class="tile" data-v="${c.id}" aria-pressed="${S.cats.includes(c.id)}">${icon(c.art)}<span>${c.name}</span>${c.sub ? `<small>${c.sub}</small>` : ''}</button>`).join('')}</div>` + cta('', true),
 
   species: () => head('אילו מינים בדיוק?', 'כל מין מתעשר בפני עצמו, והמין קובע את שנת המעשר.') +
     `<div class="body">${e.CATS.filter(c => S.cats.includes(c.id) && c.id !== 'etrog').map(c => `<fieldset class="group" data-cat="${c.id}"><legend>${c.name}</legend><div class="chips">${e.SPECIES.filter(s => s.cat === c.id).map(s => chip(s.id, s.name, S.ids.includes(s.id))).join('')}</div><p class="hint">בוחרים כאן לפחות מין אחד${S.cats.length > 1 ? `, או <button type="button" class="quiet drop" data-v="${c.id}">ממשיכים בלי ${c.name}</button>` : '.'}</p></fieldset>`).join('')}</div>` + cta('', true),
 
   source: () => head('מאיפה הפירות?', 'מעשרים יחד רק פירות שהגיעו מאותו מקום.') + `<div class="options">` + [
     ['garden', 'מהגינה או מהחצר שלי', 'גם מעציץ או אדנית בחוץ'],
-    ['grower', 'מגינה או משדה של מישהו אחר', 'וידוע שעוד לא עישרו אותם'],
+    ['grower', 'מגינה או משדה של מישהו אחר', 'הם ניתנו או נמכרו לכם, וידוע שעוד לא עישרו אותם'],
     ['shop', 'מחנות או מהשוק, בלי תעודת כשרות', 'או שלא ידוע אם עישרו'],
     ['certified', 'מחנות עם תעודת כשרות בתוקף'],
-    ['indoor', 'מעציץ בתוך הבית, או גידול במים'],
+    ['indoor', 'מתוך הבית, מחממה, או מגידול במים', 'מעשרים בלי ברכה'],
     ['nonjew', 'משדה של מי שאינו יהודי'],
     ['abroad', 'מחוץ לארץ'],
     ['hefker', 'פטריות, או צמחי בר מהטבע'],
   ].map(o => option(o[0], o[1], o[2], S.source === o[0])).join('') + '</div>',
 
-  age: () => head('בני כמה העצים?', 'בשנים הראשונות של עץ או גפן יש לפירות דין אחר. עצים בגילים שונים עושים בנפרד.') + `<div class="options">` + [
-    ['old', 'עברו את שנת הרבעי', 'בדרך כלל מהשנה החמישית לנטיעה'], ['revai', 'השנה הרביעית', 'פירות רבעי'],
-    ['orlah', 'שלוש השנים הראשונות', 'פירות ערלה'], ['unknown', 'לא ידוע'],
-  ].map(o => option(o[0], o[1], o[2], S.age === o[0])).join('') + '</div>',
+  age: () => { const rows = e.plantingDates(S.ids, DAY), one = rows.length === 1 && rows[0].revai ? rows[0] : null;
+    return head('בני כמה העצים?', 'פירות של שלוש השנים הראשונות אסורים (״ערלה״). פירות השנה הרביעית צריכים פדיון (״רבעי״). עצים בגילים שונים עושים בנפרד.') + ageHelp(rows) + `<div class="options">` + [
+    ['old', 'עברו את השנה הרביעית', one ? ageText(one).old : ''], ['revai', 'בשנה הרביעית', one ? ageText(one).revai : 'פירות רבעי'],
+    ['orlah', 'בשלוש השנים הראשונות', one ? ageText(one).orlah : 'פירות ערלה'], ['unknown', 'לא ידוע'],
+  ].map(o => option(o[0], o[1], o[2], S.age === o[0])).join('') + '</div>'; },
 
   sapling: () => head('איך העץ התחיל?', 'כך יודעים אם השנה הרביעית ודאית או בספק.') + `<div class="options">` + [
-    ['own', 'צמח אצלי מזרע או מייחור', 'ומועד השתילה ידוע'],
+    ['own', 'צמח אצלי מזרע או מענף שנשתל', 'ומועד השתילה ידוע'],
     ['nursery', 'שתיל שנקנה במשתלה', 'בדרך כלל מניין השנים שלו בספק'],
     ['unknown', 'לא ידוע'],
   ].map(o => option(o[0], o[1], o[2], S.sapling === o[0])).join('') + `</div><p class="note">לפי מכון התורה והארץ, שתיל ממשתלה מפוקחת שרושמת את גיל השתילים אינו ספק. מי שיש לו שתיל כזה ורוצה לברך, שואל רב.</p>`,
 
-  method: () => head('איזה נוסח לומר?', 'הבחירה נשמרת במכשיר, ולא נשאל שוב.') + `<div class="body">
+  method: () => head('איזה נוסח לומר?', 'כל הנוסחים פורסמו על ידי רבנים או מכונים מוכרים. לא בטוחים? בחרו את מנהג הבית, והנוסח המתאים יסומן. הבחירה נשמרת במכשיר.') + `<div class="body">
     <fieldset class="group"><legend>מנהג הבית</legend><div class="chips" id="custom">${[['ashkenaz', 'אשכנזי'], ['sefarad', 'ספרדי'], ['other', 'אחר']].map(c => chip(c[0], c[1], P.custom === c[0])).join('')}</div></fieldset>
     <div class="options" id="texts">${Object.entries(METHODS).map(([id, m]) => option(id, m.name, m.about, P.method === id)).join('')}</div>
     <p class="note">במקורות שנבדקו אין נוסח הפרשה ״אשכנזי״ או ״ספרדי״. המנהג רק מסמן נוסח להתחיל ממנו, ואפשר לבחור כל נוסח אחר. מי שיש לו רב, יעשה כהוראתו.</p></div>` + cta('המשך', !P.method),
 
   when: () => head(S.cats.includes('grain') ? 'מתי הם נקטפו או נקצרו?' : 'מתי הם נקטפו?', revai() === 'certain' ? 'כאן צריך לוודא שזה לא יבול של שנת שמיטה.' : 'כאן התאריך משנה את סוג המעשר.') + `<div class="body">${questions().map((q, k) => {
     const tree = q.ids.every(id => ['tree', 'citrus'].includes(e.byId[id].rule));
-    return `<fieldset class="group" data-q="${k}"><legend>${q.ids.map(id => e.byId[id].name).join(', ')}</legend><div class="options">${q.periods.map((p, i) => option(i, periodLabel(p, i, tree), '', S.picked[q.ids[0]]?.key === q.key + i)).join('')}${option('x', 'לא ידוע, או לפני כן', 'הנוסח יכסה את שתי האפשרויות', S.picked[q.ids[0]]?.key === q.key + 'x')}</div></fieldset>`;
-  }).join('')}</div>` + cta('המשך', !STEPS.when.done()),
+    return `<fieldset class="group" data-q="${k}"><legend>${q.ids.map(id => e.byId[id].name).join(', ')}</legend><div class="options">${q.periods.map((p, i) => option(i, periodLabel(p, i, tree), '', S.picked[q.ids[0]]?.key === q.key + i)).join('')}${option('x', 'לא ידוע, או לפני כן', q.periods.some(p => p.status === 'shmita') ? '' : 'הנוסח יכסה את שתי האפשרויות', S.picked[q.ids[0]]?.key === q.key + 'x')}</div></fieldset>`;
+  }).join('')}</div><p class="note">יש לכם גם וגם? מעשרים כל קבוצה לחוד, אחת אחרי השנייה.</p>` + cta('המשך', !STEPS.when.done()),
 
   coin: () => {
     const c = purse.get(), left = purse.has() ? e.coinLeft(c, verdict().degrees) : null, full = left === 0;
-    return head('יש מקום במטבע?', `${revai() === 'certain' ? 'את קדושת הרבעי' : 'את המעשר השני'} מעבירים אל מטבע מיוחד. כל חילול תופס בו שווי של פרוטה, עד שהוא מתמלא.`) + `<div class="options">` +
+    return head('יש מקום במטבע?', `${revai() === 'certain' ? 'את קדושת הרבעי' : 'את המעשר השני'} מעבירים אל מטבע מיוחד. כל העברה כזאת נקראת ״חילול״, ותופסת במטבע סכום קטן (״פרוטה״, כ־20 אגורות), עד שהוא מתמלא.`) + `<div class="options">` +
       (full ? '' : option('own', left === null ? 'כן, יש לי מטבע ויש בו מקום' : `כן, ${roomFor(left)}`, left === null ? '' : 'לפי המונה ששמור במכשיר', S.coin === 'own')) +
       option('full', full ? 'המטבע שלי התמלא' : 'לא, הוא מלא או שאני לא יודע', 'איך מפנים אותו, ואיך ממשיכים') +
       option('none', 'אין לי מטבע כזה', 'מכינים אחד בדקה') +
       option('fund', 'אני מנוי בקרן מעשרות', '', S.coin === 'bhl' || S.coin === 'machon') + `</div><div id="more" class="body"></div>` +
-      (revai() === 'certain' ? '' : `<p class="note"><b>מעט מאוד פירות?</b> כשכולם יחד שווים פחות מכ־${(c.peruta / 9).toFixed(1).replace(/\.0$/, '')} ש״ח, המעשר השני שבהם שווה פחות מפרוטה. מחללים אותו רק על מטבע שכבר חיללו עליו מעשר שני שחיובו חמור לפחות כמוהו.</p>`);
+      (revai() === 'certain' ? '' : `<p class="note"><b>מעט מאוד פירות?</b> כשכולם יחד שווים פחות מכ־${(c.peruta / 9).toFixed(1).replace(/\.0$/, '')} ש״ח, המעשר השני שבהם שווה פחות מפרוטה. אז צריך מטבע שכבר חיללו עליו פעם, על פירות ששווים יותר. במטבע חדש או כזה שפונה, מחכים שיצטברו עוד פירות.</p>`);
   },
 
   ready: () => {
@@ -160,21 +179,25 @@ const VIEWS = {
       if (!groups.has(key)) groups.set(key, { ...it, rule, names: [] });
       groups.get(key).names.push(e.byId[it.id].name);
     }
-    const why = [...groups.values()].map(g => `<b>${g.names.join(', ')}:</b> ${g.years.length ? `${yearsText(g.years)}, ` : ''}${v.mixed || groups.size > 1 ? KIND[g.status] + ', ' : ''}${g.rule === 'picked' ? g.years.length ? 'לפי מועד הקטיף שבחרתם' : 'מועד הקטיף לא ידוע' : WHY[g.rule]}`).join('<br>');
-    const bless = v.revai ? 'ספק אם אלה פירות רבעי, ולכן לא מברכים' : v.blessRedeem ? 'שתיים: על ההפרשה ועל הפדיון' : v.blessSeparate ? `אחת, על ההפרשה${v.status === 'both' ? '. השנה בספק, ולכן אין ברכה על הפדיון' : ''}` : 'לא ברור שיש חיוב, ולכן לא מברכים';
-    const fund = S.coin === 'bhl';
+    const why = [...groups.values()].map(g => `<b>${g.names.join(', ')}:</b> ${g.years.length ? `${yearsText(g.years)}, ` : ''}${v.mixed || groups.size > 1 ? KIND[g.status] + ', ' : ''}${g.rule === 'picked' ? g.years.length ? 'לפי מועד הקטיף שבחרתם' : 'מועד הקטיף לא ידוע' : WHY[g.rule]()}`).join('<br>');
+    const bless = v.revai && S.source !== 'indoor' ? 'ספק אם אלה פירות רבעי, ולכן לא מברכים' : v.blessRedeem ? 'שתיים: על ההפרשה ועל הפדיון' : v.blessSeparate ? `אחת, על ההפרשה${v.mixed ? '. לא כל המינים בשנת מעשר שני, ולכן אין ברכה על הפדיון' : v.status === 'both' ? '. השנה בספק, ולכן אין ברכה על הפדיון' : ''}` : 'לא ברור שיש חיוב, ולכן לא מברכים';
+    const fund = { bhl: 'קרן המעשרות', machon: 'בית האוצר' }[S.coin];
+    const two = e.twoCrops(S.ids, DAY, P.method, S.picked), shopTree = S.source === 'shop' && v.items.filter(i => e.hasOrlah(i.id));
+    const risky = shopTree && shopTree.filter(i => e.byId[i.id].orlahDoubt).map(i => i.id);
     return head('מכינים את הפירות', 'כמה דברים קטנים לפני שמתחילים לומר.') +
       holyWarning() +
-      (v.revai ? '<p class="note"><b>ספק רבעי:</b> מפרישים תרומות ומעשרות בלי ברכה, ובאותו נוסח פודים גם את הרבעי. עושים זאת רק אחרי שהפירות נקטפו.</p>' : '') +
+      (v.revai ? '<p class="note"><b>ייתכן שאלה פירות השנה הרביעית (״רבעי״):</b> מפרישים תרומות ומעשרות בלי ברכה, ובאותו נוסח פודים גם את הרבעי. עושים זאת רק אחרי שהפירות נקטפו.</p>' : '') +
+      (risky?.length ? `<p class="warn"><b>${names(risky)} בלי תעודת כשרות:</b> רוב הפרי בשוק הוא משלוש השנים הראשונות של הצמח. יש פוסקים שאוסרים אותו משום ערלה, ויש שמתירים. ההפרשה לא פותרת את זה, ולכן שואלים רב לפני שאוכלים.</p>` : shopTree?.length ? '<p class="note"><b>קניתם בלי תעודת כשרות?</b> ההפרשה מתירה פירות שלא עושרו, אבל לא פירות של עץ צעיר (״ערלה״). כשאפשר, קונים פירות עץ עם תעודה.</p>' : '') +
+      (two.length ? `<p class="note"><b>${names(two)}:</b> אם יש לכם גם מהיבול של השנה וגם מהיבול הקודם, מעשרים כל קבוצה לחוד. אי אפשר להפריש משנה אחת על שנה אחרת.</p>` : '') +
       `<div class="sheet">${diagram('aside').replace('class="diagram"', 'class="diagram" style="margin:0 auto"')}
-      <ol class="list"><li>פותחים אריזות ושקיות, ומקרבים את כל הפירות זה לזה.</li>
+      <ol class="list"><li>מעשרים רק מה שכבר נקטף. פותחים אריזות ושקיות, ומקרבים את כל הפירות זה לזה.</li>
       <li><b>${v.many ? 'מכל מין בנפרד' : 'מהפירות'} מניחים בצד קצת יותר מאחוז אחד.</b> מקילו: קצת יותר מ־10 גרם. לפי העין לוקחים בשפע, כי פחות מאחוז לא מועיל.</li>
       ${v.redeem && !fund ? '<li>שמים לידכם את המטבע.</li>' : ''}<li>מכאן ועד סוף הנוסח לא מזיזים את הפירות.</li></ol></div>
       <div class="sheet"><dl class="facts">
-      <div><dt>${KIND[v.status]}</dt><dd>${why}</dd><button type="button" class="quiet" data-v="when">נקטפו בזמן אחר</button></div>
+      <div><dt>${v.mixed ? 'מעשר שני ומעשר עני' : KIND[v.status]}</dt><dd>${why}</dd><button type="button" class="quiet" data-v="when">נקטפו בזמן אחר</button></div>
       <div><dt>${v.blessSeparate ? 'עם ברכה' : 'בלי ברכה'}</dt><dd>${bless}</dd><button type="button" class="quiet" data-v="source">שינוי</button></div>
-      <div><dt>${kindsText(v)}</dt><dd>${v.many ? 'הנוסח אומר ״כל מין על מינו״' : 'בלי התוספת ״כל מין על מינו״'}</dd><button type="button" class="quiet" data-v="species">שינוי</button></div>
-      <div><dt>נוסח ${METHODS[P.method].short}</dt><dd>${v.redeem ? (fund ? 'חילול על המטבע של קרן המעשרות' : 'חילול על המטבע שלכם') : 'בשנת מעשר עני הנוסח הזה בלי חילול'}</dd><button type="button" class="quiet" data-v="method">שינוי</button></div></dl>
+      <div><dt>${kindsText(v)}</dt><dd>${v.many ? P.method === 'machon' ? 'הנוסח אומר שההפרשה חלה על כל מין בנפרד' : 'הנוסח אומר ״כל מין על מינו״: כל סוג מתוקן רק מתוך עצמו' : 'יש סוג אחד, ולכן הנוסח בלשון קצרה'}</dd><button type="button" class="quiet" data-v="species">שינוי</button></div>
+      <div><dt>נוסח ${METHODS[P.method].short}</dt><dd>${v.redeem ? (fund ? `חילול על המטבע של ${fund}` : 'חילול על המטבע שלכם') : 'בשנת מעשר עני הנוסח הזה בלי חילול'}</dd><button type="button" class="quiet" data-v="method">שינוי</button></div></dl>
       ${v.mixed ? '<p class="note">חלק מהמינים שייכים לשנת מעשר שני וחלק לשנת מעשר עני. הנוסח מכסה את שניהם. מי שרוצה לברך גם על הפדיון, יעשר כל שנה בנפרד.</p>' : ''}</div>
       <div class="foot"><a class="cta" href="nusach.html">הנחתי בצד, אל הנוסח</a></div>`;
   },
@@ -218,7 +241,7 @@ const BIND = {
       const q = qs[f.dataset.q];
       f.querySelectorAll('.option').forEach(b => { b.onclick = () => {
         const p = q.periods[b.dataset.v];
-        const answer = p ? { status: p.status, years: [...p.years], key: q.key + b.dataset.v } : { status: q.periods.some(x => x.status === 'shmita') ? 'shmita' : 'both', years: [], key: q.key + 'x' };
+        const answer = p ? { status: p.status, years: [...p.years], from: p.from, to: p.to, key: q.key + b.dataset.v } : { status: q.periods.some(x => x.status === 'shmita') ? 'shmita' : 'both', years: [], key: q.key + 'x' };
         q.ids.forEach(id => { S.picked[id] = answer; });
         f.querySelectorAll('.option').forEach(x => x.setAttribute('aria-pressed', x === b));
         lock(!STEPS.when.done()); f.classList.remove('nudge'); save();
@@ -233,9 +256,9 @@ const BIND = {
       panel.querySelectorAll('.options .option').forEach(x => x.setAttribute('aria-pressed', x === b));
       if (v === 'own') { S.coin = 'own'; next(); return; }
       if (v === 'full') open(`<div class="sheet"><h2>מפנים את המטבע</h2>${EMPTYING(25)}<button type="button" class="cta" id="fresh">${purse.has() ? 'פיניתי, לאפס את המונה' : 'יש לי מטבע פנוי, ממשיכים'}</button></div>`);
-      if (v === 'none') open(`<div class="sheet"><h2>מכינים מטבע</h2><ol class="list"><li>לוקחים מטבע שלכם, חצי שקל לפחות. ב־5 ש״ח יש מקום לכ־${e.coinLeft({ value: 500, peruta: purse.get().peruta })} חילולים.</li><li>מחליטים שהוא מיועד רק לחילול מעשר שני ורבעי.</li><li>שומרים אותו בקופסה או במעטפה מסומנת, ולא קונים בו דבר.</li></ol><p>מומלץ שהחילול הראשון יהיה על פירות מהגינה או על ענבים, זיתים או דגן, ובשווי של פרוטה לפחות.</p><button type="button" class="cta" id="fresh">הכנתי, ממשיכים</button></div>`);
+      if (v === 'none') open(`<div class="sheet"><h2>מכינים מטבע</h2><ol class="list"><li>לוקחים מטבע שלכם, חצי שקל לפחות. ב־5 ש״ח יש מקום לכ־${e.coinLeft({ value: 500, peruta: purse.get().peruta })} חילולים.</li><li>מחליטים שהוא מיועד רק לחילול מעשר שני ורבעי.</li><li>שומרים אותו בקופסה או במעטפה מסומנת, ולא קונים בו דבר.</li></ol><p>בחילול הראשון מעשרים פירות ששווים יותר מ־2 ש״ח. עדיף מהגינה, או ענבים, זיתים או דגן.</p><button type="button" class="cta" id="fresh">הכנתי, ממשיכים</button></div>`);
       if (v === 'fund') open(`<fieldset class="group"><legend>איזו קרן?</legend><div class="chips">${chip('bhl', 'קרן המעשרות, בית המדרש להלכה', S.coin === 'bhl')}${chip('machon', 'בית האוצר, מכון התורה והארץ', S.coin === 'machon')}</div></fieldset><p class="note">כל קרן קובעת את הנוסח שלה, ולכן הבחירה כאן מחליפה גם את הנוסח. מנויי קרן אחרת אומרים את נוסח החילול שקיבלו ממנה.</p>`);
-      document.getElementById('fresh')?.addEventListener('click', () => { if (v === 'full' && purse.has()) purse.set({ ...purse.get(), used: 0, log: [] }); S.coin = 'own'; next(); });
+      document.getElementById('fresh')?.addEventListener('click', () => { if (purse.has()) { const c = purse.get(); purse.set({ ...c, used: 0, log: [], before: { used: c.used, log: c.log, fresh: v === 'none' } }); } S.coin = 'own'; next(); });
       more.querySelectorAll('.chip').forEach(c => { c.onclick = () => { S.coin = c.dataset.v; if (P.method !== S.coin) { P.method = S.coin; S.picked = {}; } next(); }; });
     });
   },
@@ -245,13 +268,14 @@ const BIND = {
 /* ---------- where the answer is not a text ---------- */
 const STOPS = {
   certified: ['כבר עישרו אותם', 'פירות שנמכרים בהשגחה של תעודת כשרות בתוקף כבר הופרשו מהם תרומות ומעשרות. אין צורך להפריש שוב.', 'מי שרוצה להחמיר יכול להפריש שוב, בלי ברכה.', 'להפריש שוב, בלי ברכה'],
-  abroad: ['פירות חוץ לארץ פטורים', 'תוצרת שגדלה ונגמרה מלאכתה בחוץ לארץ פטורה מתרומות ומעשרות.', 'אם הפירות הובאו בתפזורת ועובדו או נארזו בארץ, שואלים רב.'],
-  hefker: ['פטורים מתרומות ומעשרות', 'פטריות אינן גידולי קרקע, וצמחי בר שגדלו בהפקר פטורים גם הם.', 'פירות שגדלו בגינה או במטע אינם הפקר, גם אם מותר לקטוף מהם.'],
+  abroad: ['פירות חוץ לארץ פטורים', 'מה שגדל ונארז בחוץ לארץ פטור מתרומות ומעשרות.', 'אם הפירות הובאו בתפזורת ועובדו או נארזו בארץ, שואלים רב.'],
+  hefker: ['פטורים מתרומות ומעשרות', 'פטריות אינן גדלות מן הקרקע, וצמחי בר שאין להם בעלים פטורים גם הם.', 'פירות מגינה או ממטע חייבים, גם אם הרשו לכם לקטוף מהם.'],
   nonjew: ['כאן צריך לשאול רב', 'הדין תלוי בשאלה מי גידל, מי עיבד ומתי הפירות נקנו. לכן האתר לא מציג נוסח.', 'עד שמקבלים תשובה לא אוכלים מהפירות.'],
-  'age-orlah': ['הפירות אסורים', 'פירות של שלוש השנים הראשונות הם ערלה. הם אסורים באכילה ובהנאה, והפרשה לא מתירה אותם.', 'ספירת השנים תלויה בתאריך הנטיעה. אם יש ספק, שואלים רב.'],
+  'age-orlah': ['הפירות אסורים', 'פירות של שלוש השנים הראשונות נקראים ״ערלה״. הם אסורים באכילה ובהנאה, גם לתת לאחרים או לבעלי חיים, והפרשה לא מתירה אותם.', 'העץ נקנה במשתלה, או שהספירה לא ברורה? ייתכן שהשנים נספרות כבר מהמשתלה. שואלים רב לפני שזורקים.'],
+  'age-orlah-doubt': ['כאן צריך לשאול רב', 'בפפאיה ובפסיפלורה נחלקו הפוסקים אם יש איסור ערלה, האיסור על פירות שלוש השנים הראשונות. יש אוסרים ויש מתירים.', 'האתר לא מכריע במחלוקת. עד שמקבלים תשובה לא אוכלים מהפירות.'],
   'revai-split': ['כאן יש שני סדרים נפרדים', 'פירות השנה הרביעית נפדים, ושאר המינים מתעשרים. לכל אחד נוסח משלו, ולכן עושים אותם בזה אחר זה.', 'מפרידים את הפירות לשתי קבוצות, ובוחרים ממה להתחיל. אחר כך חוזרים לכאן עם הקבוצה השנייה.'],
   'age-unknown': ['קודם מבררים את גיל העץ', 'בשלוש השנים הראשונות הפירות אסורים, ובשנה הרביעית הם צריכים פדיון משלהם. בלי לדעת את הגיל אי אפשר לתת נוסח.', 'אפשר לשאול את מי ששתל, או רב שמכיר את הלכות ערלה. עד אז לא אוכלים מהפירות.'],
-  shmita: ['יבול של שנת שמיטה', 'לפחות חלק מהפירות עשויים להיות יבול שמיטה, ויש להם דין אחר לגמרי: בדרך כלל הם פטורים ממעשרות וקדושים בקדושת שביעית.', 'שואלים רב מה לעשות בהם.'],
+  shmita: ['יבול של שנת שמיטה', 'לפחות חלק מהפירות עשויים להיות יבול שמיטה, ויש להם דין אחר לגמרי: בדרך כלל לא מעשרים אותם, אבל יש כללים איך מותר להשתמש בהם.', 'שואלים רב מה לעשות בהם.'],
 };
 const stopReason = () => e.stopFor(S) || (STEPS.when.done() && verdict().status === 'shmita' ? 'shmita' : null);
 const stopView = k => { const [title, a, b, act] = STOPS[k]; return head(title) + `<div class="sheet"><p>${a}</p><p>${b}</p></div><div class="foot">${k === 'revai-split' ? '<button type="button" class="cta" data-part="revai">קודם לפדות את פירות הרבעי</button><button type="button" class="cta" data-part="rest">קודם לעשר את השאר</button>' : ''}${act ? `<button type="button" class="cta" id="anyway">${act}</button>` : ''}<button type="button" class="quiet" id="again">לעשר משהו אחר</button></div>`; };
@@ -273,4 +297,6 @@ function showStop(k) {
 
 addEventListener('hashchange', show);
 addEventListener('pageshow', ev => { if (ev.persisted) location.reload(); });
+// a tab left open overnight must not go on counting from an old date
+document.addEventListener('visibilitychange', () => { if (!document.hidden && today() !== DAY) location.reload(); });
 show();

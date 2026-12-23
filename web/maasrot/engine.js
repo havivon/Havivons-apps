@@ -145,25 +145,27 @@ export const SPECIES = [
 ];
 export const byId = Object.fromEntries(SPECIES.map(s => [s.id, s]));
 
+/** The springs in which fruit picked on day n may have set; 1 April is always after 15 Shvat. */
+export function springs(sp, n) {
+  const c = civil(n), out = [c.m >= sp.turn ? c.y : c.y - 1];
+  const before = c.m === sp.turn - 1; // the new crop may come a month early
+  if (before && sp.end && !sp.overlap) out[0] = c.y; // the old season ended long ago
+  else if (before) out.push(c.y);
+  else if (sp.overlap && c.m === sp.turn) out.push(c.y - 1); // the last of the old crop
+  return out;
+}
+
 /** Every tithe year the produce may belong to if it was picked on day n, by the chosen method. */
 export function yearsFor(sp, n, method) {
-  const c = civil(n), out = new Set();
-  // the springs in which this crop may have set fruit; 1 April is always after 15 Shvat
-  const byFruitSet = () => {
-    const springs = [c.m >= sp.turn ? c.y : c.y - 1];
-    const before = c.m === sp.turn - 1; // the new crop may come a month early
-    if (before && sp.end && !sp.overlap) springs[0] = c.y; // the old season ended long ago
-    else if (before) springs.push(c.y);
-    else if (sp.overlap && c.m === sp.turn) springs.push(c.y - 1); // the last of the old crop
-    for (const y of springs) { out.add(y + 3760); if (sp.early) out.add(y + 3759); }
-  };
+  const out = new Set();
+  const byFruitSet = () => { for (const y of springs(sp, n)) { out.add(y + 3760); if (sp.early) out.add(y + 3759); } };
   switch (sp.rule) {
     case 'veg': out.add(hebYear(n)); break;
     case 'grain': out.add(hebYear(n)).add(hebYear(n - 60)); break; // a third grown, up to two months before harvest
     case 'rice': out.add(hebYear(n)).add(hebYear(n - 150)); break; // picking or rooting, disputed
     case 'tree': byFruitSet(); break;
     case 'citrus': byFruitSet(); if (method !== 'maran') out.add(treeYear(n)); break;
-    case 'etrog': out.add(treeYear(n)); if (method !== 'maran') byFruitSet(); break;
+    case 'etrog': out.add(treeYear(n)); if (titheOf(hebYear(n)) === 'shmita') out.add(hebYear(n)); if (method !== 'maran') byFruitSet(); break;
     default: for (const d of [n, n - (sp.span || 300)]) out.add(hebYear(d)).add(treeYear(d)); // no deciding source
   }
   return out;
@@ -171,18 +173,20 @@ export function yearsFor(sp, n, method) {
 
 const back = (n, months) => { const c = civil(n); return dayNum(c.y, c.m - months, c.d); };
 
+/** Out of season nothing new is picked, so those days say nothing. */
+function season(sp, n) {
+  if (!sp.end) return true;
+  const m = civil(n).m, start = (sp.turn + 10) % 12 + 1;
+  return start <= sp.end ? m >= start && m <= sp.end : m >= start || m <= sp.end;
+}
+
 /** Splits the time the produce may have been picked in, newest first, into stretches with one status. */
 export function periods(sp, today, method, months = sp.keep) {
   const out = [];
-  const season = n => { // out of season nothing new is picked, so those days say nothing
-    if (!sp.end) return true;
-    const m = civil(n).m, start = (sp.turn + 10) % 12 + 1;
-    return start <= sp.end ? m >= start && m <= sp.end : m >= start || m <= sp.end;
-  };
   const end = back(today, months);
-  const inSeason = (() => { for (let n = today; n >= end; n--) if (season(n)) return true; return false; })();
+  const inSeason = (() => { for (let n = today; n >= end; n--) if (season(sp, n)) return true; return false; })();
   for (let n = today; n >= end; n--) {
-    if (inSeason && !season(n)) continue;
+    if (inSeason && !season(sp, n)) continue;
     const years = yearsFor(sp, n, method), status = statusOf(years), last = out[out.length - 1];
     if (last && last.status === status) { last.from = n; years.forEach(y => last.years.add(y)); } else out.push({ status, from: n, to: n, years });
   }
@@ -202,22 +206,66 @@ export function pickingQuestions(ids, today, method, ask = false) {
   return [...groups.values()];
 }
 
+/**
+ * Species of which the house may hold two crops of different tithe years. One year is never tithed from another,
+ * even when both are maaser sheni years. `picked` narrows the time to the stretch that was chosen.
+ */
+export function twoCrops(ids, today, method, picked = {}) {
+  return ids.filter(id => {
+    const sp = byId[id], p = picked[id];
+    if (sp.rule === 'unknown' || p && p.from === undefined) return false; // no line can be drawn between the crops
+    let common = null;
+    for (let n = p ? p.to : today, end = p ? p.from : back(today, sp.keep); n >= end; n -= 3) {
+      if (!season(sp, n)) continue;
+      const years = yearsFor(sp, n, method);
+      common = common ? common.filter(y => years.has(y)) : [...years];
+      if (!common.length) return true;
+    }
+    return false;
+  });
+}
+
+/* ---------- The first years of a tree ---------- */
+
+/**
+ * When a tree must have been planted for its latest fruit to be past the fourth year, in it, or before it.
+ * Planted by 15 Av, the rest of that year counts as the first year; later, counting starts at the next 1 Tishrei.
+ * Fruit belongs to the year by 15 Shvat. Shulchan Aruch, Yoreh Deah 294, 4-5.
+ * Species that share the dates share a row: { ids, old: planted up to this day, revai: up to this day, or null,
+ * spring: the civil year in which the fruit set }.
+ */
+export function plantingDates(ids, today) {
+  const rows = new Map();
+  for (const id of ids.filter(hasOrlah)) {
+    const sp = byId[id];
+    let n = today;
+    while (!season(sp, n)) n--;
+    const set = sp.rule === 'unknown' ? [treeYear(n - (sp.span || 300)), treeYear(n)] : springs(sp, n).map(y => y + 3760);
+    if (sp.rule !== 'unknown' && civil(n).m === sp.turn - 1) set.push(civil(n).y + 3759); // hardly any of the new crop yet: what is at hand may be last year's
+    const min = Math.min(...set), max = Math.max(...set), key = min + '-' + max;
+    if (!rows.has(key)) rows.set(key, { ids: [], old: hebDay(min - 4, 'אב', 15), revai: min === max ? hebDay(min - 3, 'אב', 15) : null, spring: min - 3760 });
+    rows.get(key).ids.push(id);
+  }
+  return [...rows.values()];
+}
+
 /* ---------- The decision ---------- */
 
 /** Trees and vines, whose first years have rules of their own. */
 export const hasOrlah = id => ['tree', 'citrus', 'vine', 'etrog'].includes(byId[id].cat) && !byId[id].noOrlah;
-export const needsAge = (ids, source) => ['garden', 'grower'].includes(source) && ids.some(hasOrlah);
+// a tree inside a house is bound by them too: Yoreh Deah 294, 26
+export const needsAge = (ids, source) => ['garden', 'grower', 'indoor'].includes(source) && ids.some(hasOrlah);
 
 /** Fourth-year fruit: 'certain' is only redeemed, with a blessing; 'doubt' is tithed and redeemed, without one. */
 export function revaiOf({ ids = [], source, age, sapling }) {
   if (age !== 'revai' || !needsAge(ids, source)) return null;
-  return sapling === 'own' && !ids.some(id => byId[id].orlahDoubt) ? 'certain' : 'doubt';
+  return sapling === 'own' && source !== 'indoor' && !ids.some(id => byId[id].orlahDoubt) ? 'certain' : 'doubt';
 }
 
 /** Reasons to stop and not show a text. */
 export function stopFor({ ids = [], source, age }) {
   if (['certified', 'abroad', 'hefker', 'nonjew'].includes(source)) return source;
-  if (ids.length && needsAge(ids, source) && ['orlah', 'unknown'].includes(age)) return 'age-' + age;
+  if (ids.length && needsAge(ids, source) && ['orlah', 'unknown'].includes(age)) return age === 'orlah' && ids.filter(hasOrlah).every(id => byId[id].orlahDoubt) ? 'age-orlah-doubt' : 'age-' + age;
   // redeeming and tithing are two separate orders, so the other kinds wait their turn
   if (ids.length && needsAge(ids, source) && age === 'revai' && !ids.every(hasOrlah)) return 'revai-split';
   return null;
