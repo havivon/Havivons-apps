@@ -1,6 +1,6 @@
-import * as e from './engine.js';
-import { METHODS } from './texts.js';
-import { chrome, today } from './ui.js';
+import * as e from './engine.js?v=2';
+import { METHODS } from './texts.js?v=2';
+import { chrome, today } from './ui.js?v=2';
 
 chrome('mekorot.html');
 const now = e.hebYear(today()), ORD = ['', 'ראשונה', 'שנייה', 'שלישית', 'רביעית', 'חמישית', 'שישית', 'שביעית'];
@@ -9,6 +9,10 @@ document.getElementById('methods').innerHTML = Object.values(METHODS).map(m => `
 document.getElementById('years').innerHTML = Array.from({ length: 9 }, (_, i) => now - 2 + i).map(y => `<tr${y === now ? ' class="now"' : ''}><td>${e.gematria(y)}${y === now ? ' (השנה)' : ''}</td><td>${ORD[e.cycle(y)]}</td><td>${KIND[e.titheOf(y)]}</td></tr>`).join('');
 const LINKS = [
   ['שנות המעשר, מכון התורה והארץ', 'https://www.toraland.org.il/%D7%93%D7%A4%D7%99-%D7%A0%D7%97%D7%99%D7%AA%D7%94/%D7%98%D7%91%D7%9C%D7%AA-%D7%A9%D7%A0%D7%95%D7%AA-%D7%9E%D7%A2%D7%A9%D7%A8/'],
+  ['סדר פדיון נטע רבעי, בית המדרש להלכה בהתיישבות', 'https://bhl.org.il/%D7%A0%D7%95%D7%A1%D7%97-%D7%97%D7%99%D7%9C%D7%95%D7%9C-%D7%A8%D7%91%D7%A2%D7%99/'],
+  ['קיצור דיני נטע רבעי, בית המדרש להלכה בהתיישבות', 'https://bhl.org.il/%D7%A7%D7%99%D7%A6%D7%95%D7%A8-%D7%93%D7%99%D7%A0%D7%99-%D7%A0%D7%98%D7%A2-%D7%A8%D7%91%D7%A2%D7%99-%D7%95%D7%A0%D7%95%D7%A1%D7%97-%D7%94%D7%97%D7%99%D7%9C%D7%95%D7%9C/'],
+  ['חילול נטע רבעי, מכון התורה והארץ', 'https://www.toraland.org.il/25575'],
+  ['נוסח נטע רבעי בסידור עדות המזרח, ספריא', 'https://www.sefaria.org.il/Siddur_Edot_HaMizrach%2C_Assorted_Blessings_and_Prayers%2C_Separating_Tithes'],
   ['נוסח ושנות המעשר, כושרות', 'https://www.kosharot.co.il/index2.php?id=41606&lang=HEB'],
   ['מטבע לחילול מעשר שני, בית המדרש להלכה בהתיישבות', 'https://bhl.org.il/%D7%9E%D7%98%D7%91%D7%A2-%D7%9C%D7%97%D7%99%D7%9C%D7%95%D7%9C-%D7%9E%D7%A2%D7%A9%D7%A8-%D7%A9%D7%A0%D7%99/'],
   ['פרוטה חמורה, בית המדרש להלכה בהתיישבות', 'https://bhl.org.il/%D7%97%D7%99%D7%9C%D7%95%D7%9C-%D7%9E%D7%A2%D7%A9%D7%A8-%D7%A9%D7%A0%D7%99-%D7%95%D7%A4%D7%A8%D7%95%D7%98%D7%94-%D7%97%D7%9E%D7%95%D7%A8%D7%94/'],

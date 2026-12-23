@@ -119,27 +119,27 @@ export const SPECIES = [
   T('guava', 'גויאבה', 8, 2, { end: 1 }), T('loquat', 'שסק', 3, 2, { end: 6, early: true }), T('kiwi', 'קיווי', 9, 8, { end: 12 }), T('lychee', 'ליצ׳י', 6, 2, { end: 9 }),
   T('almond', 'שקד', 2, 24, { end: 10, early: true }), T('walnut', 'אגוזים או פקאן', 9, 24, { end: 12 }), T('mulberry', 'תות עץ', 4, 1, { end: 7 }),
   T('banana', 'בננה', 1, 2, { rule: 'unknown', span: 200, noOrlah: true }), T('pineapple', 'אננס', 1, 2, { rule: 'unknown', span: 230, noOrlah: true }),
-  T('papaya', 'פפאיה', 1, 2, { rule: 'unknown' }), T('passionfruit', 'פסיפלורה', 1, 2, { rule: 'unknown', span: 150 }),
-  T('tree-other', 'פרי אחר', 1, 12, { rule: 'unknown' }), T('tree-many', 'כמה פירות אחרים', 1, 12, { rule: 'unknown', many: true }),
+  T('papaya', 'פפאיה', 1, 2, { rule: 'unknown', orlahDoubt: true }), T('passionfruit', 'פסיפלורה', 1, 2, { rule: 'unknown', span: 150, orlahDoubt: true }),
+  T('tree-other', 'פרי אחד שלא ברשימה', 1, 12, { rule: 'unknown' }), T('tree-many', 'כמה פירות שלא ברשימה', 1, 12, { rule: 'unknown', many: true }),
 
   V('tomato', 'עגבנייה'), V('cucumber', 'מלפפון'), V('pepper', 'פלפל'), V('lettuce', 'חסה'), V('cabbage', 'כרוב'),
   V('herbs', 'עשבי תיבול'), V('carrot', 'גזר', 10), V('potato', 'תפוח אדמה', 10), V('onion', 'בצל', 10), V('garlic', 'שום', 12),
   V('sweetpotato', 'בטטה', 8), V('zucchini', 'קישוא'), V('eggplant', 'חציל'), V('pumpkin', 'דלעת', 10), V('beet', 'סלק', 8),
   V('radish', 'צנון או צנונית'), V('cauliflower', 'כרובית'), V('broccoli', 'ברוקולי'), V('celery', 'סלרי'),
   V('watermelon', 'אבטיח'), V('melon', 'מלון'), V('strawberry', 'תות שדה', 1, { rule: 'unknown', span: 90, noOrlah: true }),
-  V('veg-other', 'ירק אחר', 10), V('veg-many', 'כמה ירקות אחרים', 10, { many: true }),
+  V('veg-other', 'ירק אחד שלא ברשימה', 10), V('veg-many', 'כמה ירקות שלא ברשימה', 10, { many: true }),
 
   C('orange', 'תפוז', E), C('clementine', 'קלמנטינה או מנדרינה'), C('lemon', 'לימון', E), C('grapefruit', 'אשכולית'),
   C('pomelo', 'פומלה'), C('lime', 'ליים', E), C('kumquat', 'תפוז סיני'),
-  C('citrus-other', 'הדר אחר', E), C('citrus-many', 'כמה מיני הדר אחרים', { early: true, many: true }),
+  C('citrus-other', 'הדר אחד שלא ברשימה', E), C('citrus-many', 'כמה מיני הדר שלא ברשימה', { early: true, many: true }),
 
   { id: 'grape', name: 'ענבים, צימוקים או יין', cat: 'vine', rule: 'tree', turn: 5, end: 12, keep: 36, deg: 3 },
   { id: 'olive', name: 'זיתים או שמן זית', cat: 'vine', rule: 'tree', turn: 9, end: 2, keep: 36, deg: 3 },
 
   G('wheat', 'חיטה, כוסמין או שעורה', 'grain', 3), G('chickpea', 'חומוס', 'grain', 2), G('lentil', 'עדשים', 'grain', 2),
   G('bean', 'שעועית, פול או אפונה', 'grain', 2), G('corn', 'תירס', 'grain', 2), G('peanut', 'בוטנים', 'grain', 2),
-  G('rice', 'אורז', 'rice', 2), G('sesame', 'שומשום', 'rice', 2), G('grain-other', 'דגן או קטנית אחרים', 'rice', 3),
-  { ...G('grain-many', 'כמה מינים אחרים', 'rice', 3), many: true },
+  G('rice', 'אורז', 'rice', 2), G('sesame', 'שומשום', 'rice', 2), G('grain-other', 'מין אחד שלא ברשימה', 'rice', 3),
+  { ...G('grain-many', 'כמה מינים שלא ברשימה', 'rice', 3), many: true },
 
   { id: 'etrog', name: 'אתרוג', cat: 'etrog', rule: 'etrog', turn: 8, keep: 3, overlap: true, deg: 2 },
 ];
@@ -204,20 +204,30 @@ export function pickingQuestions(ids, today, method, ask = false) {
 
 /* ---------- The decision ---------- */
 
-export const needsAge = (ids, source) => ['garden', 'grower'].includes(source) && ids.some(id => ['tree', 'citrus', 'vine', 'etrog'].includes(byId[id].cat) && !byId[id].noOrlah);
+/** Trees and vines, whose first years have rules of their own. */
+export const hasOrlah = id => ['tree', 'citrus', 'vine', 'etrog'].includes(byId[id].cat) && !byId[id].noOrlah;
+export const needsAge = (ids, source) => ['garden', 'grower'].includes(source) && ids.some(hasOrlah);
+
+/** Fourth-year fruit: 'certain' is only redeemed, with a blessing; 'doubt' is tithed and redeemed, without one. */
+export function revaiOf({ ids = [], source, age, sapling }) {
+  if (age !== 'revai' || !needsAge(ids, source)) return null;
+  return sapling === 'own' && !ids.some(id => byId[id].orlahDoubt) ? 'certain' : 'doubt';
+}
 
 /** Reasons to stop and not show a text. */
 export function stopFor({ ids = [], source, age }) {
   if (['certified', 'abroad', 'hefker', 'nonjew'].includes(source)) return source;
-  if (ids.length && needsAge(ids, source) && ['orlah', 'revai', 'unknown'].includes(age)) return 'age-' + age;
+  if (ids.length && needsAge(ids, source) && ['orlah', 'unknown'].includes(age)) return 'age-' + age;
+  // redeeming and tithing are two separate orders, so the other kinds wait their turn
+  if (ids.length && needsAge(ids, source) && age === 'revai' && !ids.every(hasOrlah)) return 'revai-split';
   return null;
 }
 
 /**
- * input: { ids, source, method, picked: { speciesId: status }, today }
+ * input: { ids, source, method, picked: { speciesId: status }, today, revai: null|'certain'|'doubt' }
  * result: the year status, which blessings are said, how many perutot are used, and why.
  */
-export function decide({ ids, source, method, picked = {}, today }) {
+export function decide({ ids, source, method, picked = {}, today, revai = null }) {
   const items = ids.map(id => {
     const sp = byId[id], list = periods(sp, today, method), chosen = picked[id];
     if (chosen) return { id, status: chosen.status, years: chosen.years || [] };
@@ -226,16 +236,18 @@ export function decide({ ids, source, method, picked = {}, today }) {
   });
   const kinds = new Set(items.map(i => i.status));
   const status = kinds.has('shmita') ? 'shmita' : kinds.size === 1 ? [...kinds][0] : 'both';
-  const certain = source === 'garden' || source === 'grower';
+  const many = ids.length > 1 || ids.some(id => byId[id].many);
+  if (revai === 'certain' && status !== 'shmita') return { items, status: 'revai', revai, certain: true, mixed: false, many, blessSeparate: false, blessRedeem: true, redeem: true, degrees: 1 };
+  const certain = (source === 'garden' || source === 'grower') && !revai;
   return {
-    items, status, certain,
+    items, status, revai, certain,
     mixed: kinds.has('sheni') && kinds.has('ani'),
-    many: ids.length > 1 || ids.some(id => byId[id].many),
+    many,
     blessSeparate: certain,
     blessRedeem: certain && status === 'sheni',
     // only Rav Revach's text drops the redemption in a certain maaser ani year; the others always include it
-    redeem: !(method === 'maran' && status === 'ani'),
-    degrees: new Set(ids.map(id => byId[id].deg)).size,
+    redeem: !(method === 'maran' && status === 'ani') || !!revai,
+    degrees: new Set(ids.map(id => byId[id].deg)).size + (revai ? 1 : 0), // never on the same peruta as maaser sheni
   };
 }
 
