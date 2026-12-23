@@ -16,7 +16,7 @@ function show(focus) {
     ${on && left === 0 ? '<p class="warn">המטבע מלא. לפני החילול הבא מפנים אותו או מייחדים מטבע אחר.</p>' : on && left <= 3 ? '<p class="warn">המטבע כמעט מלא. כדאי להכין את הפינוי.</p>' : ''}
     <div class="row"><button type="button" class="cta" id="add"${left ? '' : ' disabled'}>רישום חילול</button>${c.log.length ? '<button type="button" class="quiet" id="undo">ביטול הרישום האחרון</button>' : ''}${ask ? '' : '<button type="button" class="quiet" id="reset">איפוס המטבע</button>'}</div>
     ${ask ? `<div class="sheet" id="confirm" role="group" aria-labelledby="ask"><h2 id="ask" tabindex="-1">מה נעשה במטבע?</h2><p>האיפוס מתחיל את הספירה מחדש, אבל לא מפנה את המטבע עצמו. מאפסים רק אחרי שעשיתם אחד מאלה:</p>
-      <div class="row"><button type="button" class="cta" id="emptied">פיניתי את המטבע</button><button type="button" class="cta" id="fresh">ייחדתי מטבע חדש</button></div>
+      <div class="options"><button type="button" class="option" id="emptied"><b>פיניתי את המטבע</b><span>אותו מטבע. הקדושה עברה לסוכר, והוא חזר לשימוש.</span></button><button type="button" class="option" id="fresh"><b>ייחדתי מטבע חדש</b><span>מטבע אחר במקומו. הישן לא פונה ונשאר קדוש: לא קונים בו ולא מחללים עליו עוד.</span></button></div>
       <div class="row"><a class="quiet" href="#full">איך מפנים?</a><button type="button" class="quiet" id="no">ביטול</button></div></div>` : ''}
     ${c.before && !ask ? `<div class="sheet" id="msg" tabindex="-1" role="status"><p><b>המונה אופס.</b>${c.before.fresh ? ' אם שווי המטבע החדש שונה, מעדכנים אותו בהגדרות למטה.' : ''}</p><button type="button" class="quiet" id="restore">ביטול האיפוס</button></div>` : ''}
     <div class="sheet"><h2>הגדרות המטבע</h2>
