@@ -1,7 +1,7 @@
-import * as e from './engine.js?v=2';
-import { METHODS, DEFAULT_METHOD, EMPTY_COIN } from './texts.js?v=2';
-import { scene, icon, diagram, lucide } from './art.js?v=2';
-import { visit, prefs, purse, today, chrome, option, chip, roomFor } from './ui.js?v=2';
+import * as e from './engine.js?v=4';
+import { METHODS, DEFAULT_METHOD, EMPTYING } from './texts.js?v=4';
+import { scene, icon, diagram, lucide } from './art.js?v=4';
+import { visit, prefs, purse, today, chrome, option, chip, roomFor } from './ui.js?v=4';
 
 chrome('index.html');
 const S = visit.get(), P = prefs.get(), DAY = today();
@@ -232,7 +232,7 @@ const BIND = {
     each('.options .option', (v, b) => {
       panel.querySelectorAll('.options .option').forEach(x => x.setAttribute('aria-pressed', x === b));
       if (v === 'own') { S.coin = 'own'; next(); return; }
-      if (v === 'full') open(`<div class="sheet"><h2>מפנים את המטבע</h2><ol class="list"><li>לוקחים כמה כפות סוכר, בשווי של כחצי שקל, ואומרים:<p class="say" style="font-size:25px">${EMPTY_COIN}</p></li><li>ממיסים את הסוכר במים חמים ושופכים לכיור.</li><li>המטבע שוב ריק, ואפשר לחלל עליו מחדש.</li></ol><p>כך בקונטרס ״שורש״. יש שהורו לא להשתמש שוב במטבע שהתמלא, אלא להשליך אותו לאיבוד ולייחד מטבע חדש.</p><button type="button" class="cta" id="fresh">${purse.has() ? 'פיניתי, לאפס את המונה' : 'יש לי מטבע פנוי, ממשיכים'}</button></div>`);
+      if (v === 'full') open(`<div class="sheet"><h2>מפנים את המטבע</h2>${EMPTYING(25)}<button type="button" class="cta" id="fresh">${purse.has() ? 'פיניתי, לאפס את המונה' : 'יש לי מטבע פנוי, ממשיכים'}</button></div>`);
       if (v === 'none') open(`<div class="sheet"><h2>מכינים מטבע</h2><ol class="list"><li>לוקחים מטבע שלכם, חצי שקל לפחות. ב־5 ש״ח יש מקום לכ־${e.coinLeft({ value: 500, peruta: purse.get().peruta })} חילולים.</li><li>מחליטים שהוא מיועד רק לחילול מעשר שני ורבעי.</li><li>שומרים אותו בקופסה או במעטפה מסומנת, ולא קונים בו דבר.</li></ol><p>מומלץ שהחילול הראשון יהיה על פירות מהגינה או על ענבים, זיתים או דגן, ובשווי של פרוטה לפחות.</p><button type="button" class="cta" id="fresh">הכנתי, ממשיכים</button></div>`);
       if (v === 'fund') open(`<fieldset class="group"><legend>איזו קרן?</legend><div class="chips">${chip('bhl', 'קרן המעשרות, בית המדרש להלכה', S.coin === 'bhl')}${chip('machon', 'בית האוצר, מכון התורה והארץ', S.coin === 'machon')}</div></fieldset><p class="note">כל קרן קובעת את הנוסח שלה, ולכן הבחירה כאן מחליפה גם את הנוסח. מנויי קרן אחרת אומרים את נוסח החילול שקיבלו ממנה.</p>`);
       document.getElementById('fresh')?.addEventListener('click', () => { if (v === 'full' && purse.has()) purse.set({ ...purse.get(), used: 0, log: [] }); S.coin = 'own'; next(); });

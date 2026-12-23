@@ -1,6 +1,6 @@
-import * as e from './engine.js?v=2';
-import { METHODS } from './texts.js?v=2';
-import { chrome, today } from './ui.js?v=2';
+import * as e from './engine.js?v=4';
+import { METHODS } from './texts.js?v=4';
+import { chrome, today } from './ui.js?v=4';
 
 chrome('mekorot.html');
 const now = e.hebYear(today()), ORD = ['', 'ראשונה', 'שנייה', 'שלישית', 'רביעית', 'חמישית', 'שישית', 'שביעית'];
@@ -15,6 +15,9 @@ const LINKS = [
   ['נוסח נטע רבעי בסידור עדות המזרח, ספריא', 'https://www.sefaria.org.il/Siddur_Edot_HaMizrach%2C_Assorted_Blessings_and_Prayers%2C_Separating_Tithes'],
   ['נוסח ושנות המעשר, כושרות', 'https://www.kosharot.co.il/index2.php?id=41606&lang=HEB'],
   ['מטבע לחילול מעשר שני, בית המדרש להלכה בהתיישבות', 'https://bhl.org.il/%D7%9E%D7%98%D7%91%D7%A2-%D7%9C%D7%97%D7%99%D7%9C%D7%95%D7%9C-%D7%9E%D7%A2%D7%A9%D7%A8-%D7%A9%D7%A0%D7%99/'],
+  ['הדרכה לניהול מטבע מעשר שני, כושרות', 'https://www.kosharot.co.il/index2.php?id=415257&lang=HEB'],
+  ['פינוי המטבע על סוכר, מכון התורה והארץ', 'https://www.toraland.org.il/24873'],
+  ['פניני הלכה, כשרות א: מדיני הפדיון', 'https://ph.yhb.org.il/17-09-13/'],
   ['פרוטה חמורה, בית המדרש להלכה בהתיישבות', 'https://bhl.org.il/%D7%97%D7%99%D7%9C%D7%95%D7%9C-%D7%9E%D7%A2%D7%A9%D7%A8-%D7%A9%D7%A0%D7%99-%D7%95%D7%A4%D7%A8%D7%95%D7%98%D7%94-%D7%97%D7%9E%D7%95%D7%A8%D7%94/'],
   ['פירות הדר סביב ט״ו בשבט, עיתים לתורה', 'https://itim-latora.org/media/lessons_pdf/%D7%9E%D7%A2%D7%A9%D7%A8%D7%95%D7%AA-%D7%91%D7%A4%D7%99%D7%A8%D7%95%D7%AA-%D7%94%D7%93%D7%A8-%D7%A9%D7%A0%D7%A7%D7%98%D7%A4%D7%95-%D7%9C%D7%90%D7%97%D7%A8-%D7%98%D7%95-%D7%91%D7%A9%D7%91%D7%98.pdf'],
   ['פניני הלכה, כשרות א: חיוב, ודאי וספק', 'https://ph.yhb.org.il/17-08-13/'],

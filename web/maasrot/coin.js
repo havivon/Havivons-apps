@@ -1,7 +1,7 @@
-import * as e from './engine.js?v=2';
-import { EMPTY_COIN } from './texts.js?v=2';
-import { coin } from './art.js?v=2';
-import { purse, today, chrome, chip } from './ui.js?v=2';
+import * as e from './engine.js?v=4';
+import { EMPTYING } from './texts.js?v=4';
+import { coin } from './art.js?v=4';
+import { purse, today, chrome, chip } from './ui.js?v=4';
 
 chrome('matbea.html');
 const page = document.querySelector('.page');
@@ -24,7 +24,7 @@ function show(focus) {
       <div class="field"><label for="done">כמה חילולים כבר נעשו עליו?</label><input id="done" type="number" inputmode="numeric" min="0" max="500" value="${Math.round(c.used / e.redemptionCost(c.peruta))}"></div>
       <div class="field"><label for="peruta">שווי פרוטה, באגורות</label><input id="peruta" type="number" inputmode="decimal" min="1" max="500" step="0.1" value="${c.peruta}"><p>${old ? '<b>הערך לא עודכן יותר מחודשיים.</b> ' : ''}עודכן ב־${e.civilText(Math.floor(Date.parse(c.date) / 864e5))}. השווי משתנה עם מחיר הכסף. <a href="https://bhl.org.il/tools/%D7%A9%D7%95%D7%95%D7%94-%D7%A4%D7%A8%D7%95%D7%98%D7%94-%D7%9B%D7%99%D7%95%D7%9D/" target="_blank" rel="noopener">השווי היום, באתר בית המדרש להלכה</a></p></div>
       <p class="note">החישוב מחמיר: כל חילול תופס פרוטה ורבע לכל דרגת חיוב, ופרוטה אחת תמיד נשארת במטבע. כשמעשרים יחד ירקות ופירות, למשל, נרשמות שתי דרגות.</p></div>
-    <div class="sheet" id="full"><h2>כשהמטבע מתמלא</h2><p>מחללים אותו על כמה כפות סוכר בשווי של כחצי שקל, ואומרים:</p><p class="say" style="font-size:26px">${EMPTY_COIN}</p><p>ממיסים את הסוכר במים חמים ושופכים לכיור, והמטבע חוזר לשימוש. כך בקונטרס ״שורש״. יש שהורו להשליך מטבע שהתמלא ולייחד חדש.</p>
+    <div class="sheet" id="full"><h2>כשהמטבע מתמלא</h2>${EMPTYING(26)}
       <div class="row"><button type="button" class="quiet" id="done-empty">פיניתי, לאפס את המונה</button></div></div>
     <div class="sheet"><h2>ביעור מעשרות</h2><p>בערב פסח של השנה הרביעית והשביעית מבערים את המעשר השני שבמטבע. הפעם הבאה: <b>ערב פסח ${e.gematria(b.y)}</b> (${e.civilText(b.day)}).</p></div>`;
 

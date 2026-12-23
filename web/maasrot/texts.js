@@ -155,3 +155,10 @@ export const plain = step => step.say.filter(p => typeof p === 'string').join(''
 
 /** Kuntres Shoresh: moving the sanctity out of a full coin. */
 export const EMPTY_COIN = 'מַטְבֵּעַ זוֹ תִּהְיֶה מְחֻלֶּלֶת הִיא וְחֻמְשָׁהּ עַל סֻכָּר זֶה.';
+/** Shown on the coin page and in the questions. The sugar must surely be worth a peruta and a fifth; it need not match the coin. */
+export const EMPTYING = size => `<ol class="list"><li><b>לוקחים סוכר:</b> כ־100 גרם, שהם 7 או 8 כפות.</li>
+  <li>מניחים אותו ליד המטבע. הקדושה תעבור מהמטבע אל הסוכר, ולכן אומרים:<p class="say" style="font-size:${size}px">${EMPTY_COIN}</p></li>
+  <li>ממיסים את הסוכר במים חמים ושופכים לכיור. לא טועמים ממנו.</li>
+  <li>המטבע פנוי, כמו חדש. בחילול הראשון שאחרי הפינוי מעשרים פירות ששווים יותר מ־2 ש״ח.</li></ol>
+  <p><b>למה דווקא כמות כזאת?</b> הסוכר לא צריך להיות שווה כמו המטבע. מספיק שיהיה שווה פרוטה, ולכן לוקחים כמות ששווה בוודאות יותר מפרוטה. כף אחת כבר לא תמיד מגיעה לזה.</p>
+  <p>יש שהורו לא להשתמש שוב במטבע שהתמלא, אלא להשליך אותו לאיבוד ולייחד מטבע חדש.</p>`;
