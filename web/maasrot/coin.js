@@ -1,7 +1,7 @@
-import * as e from './engine.js?v=6';
-import { EMPTYING } from './texts.js?v=6';
-import { coin } from './art.js?v=6';
-import { purse, today, chrome, chip } from './ui.js?v=6';
+import * as e from './engine.js?v=7';
+import { EMPTYING } from './texts.js?v=7';
+import { coin } from './art.js?v=7';
+import { purse, today, chrome, chip } from './ui.js?v=7';
 
 chrome('matbea.html');
 const page = document.querySelector('.page');

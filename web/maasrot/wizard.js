@@ -1,11 +1,12 @@
-import * as e from './engine.js?v=6';
-import { METHODS, DEFAULT_METHOD, EMPTYING } from './texts.js?v=6';
-import { scene, icon, diagram, lucide } from './art.js?v=6';
-import { visit, prefs, purse, today, chrome, option, chip, roomFor } from './ui.js?v=6';
+import * as e from './engine.js?v=7';
+import { METHODS, DEFAULT_METHOD, EMPTYING } from './texts.js?v=7';
+import { scene, icon, diagram, lucide } from './art.js?v=7';
+import { visit, prefs, purse, today, chrome, option, chip, roomFor } from './ui.js?v=7';
 
 chrome('index.html');
 const S = visit.get(), P = prefs.get(), DAY = today();
 S.noted = false;
+S.seen = [...S.seen || []];
 const main = document.querySelector('.wizard'), panel = document.querySelector('.panel');
 document.querySelector('.stage').innerHTML = scene();
 const save = () => { visit.set(S); prefs.set(P); };
@@ -36,22 +37,47 @@ const next = () => { save(); go(firstOpen()); };
 
 function show() {
   let step = location.hash.slice(1) || 'cats';
+  // the browser's own back button, out of a change that was not finished
+  if (step === 'ready' && S.change && firstOpen() !== 'ready') undo();
   const open = firstOpen();
   if (!STEPS[step] || !STEPS[step].need() || order.indexOf(step) > order.indexOf(open)) { history.replaceState(null, '', '#' + open); step = open; }
-  const stop = step !== 'cats' && step !== 'species' && step !== 'source' && step !== 'age' ? stopReason() : null;
+  let stop = step !== 'cats' && step !== 'species' && step !== 'source' && step !== 'age' ? stopReason() : null;
+  // the answer that led to a shmita stop can be reached again and corrected
+  if (stop === 'shmita' && ['sapling', 'method', 'when'].includes(step) && S.seen.includes(step)) stop = null;
+  if (!stop && !S.seen.includes(step)) S.seen.push(step);
+  if (step === 'ready' || (step === 'cats' && S.change?.step !== 'cats')) S.change = null;
+  visit.set(S);
+  if (!history.state) history.replaceState({ prev: current !== step ? current : null }, '');
   const rev = current && order.indexOf(step) < order.indexOf(current);
   const first = current === null;
   current = step;
   main.dataset.step = step;
-  const progress = Math.round(order.indexOf(step) / (order.length - 1) * 4);
-  requestAnimationFrame(() => document.querySelectorAll('.grow').forEach(g => g.classList.toggle('on', +g.dataset.grow <= progress)));
-  panel.innerHTML = (step === 'cats' ? '' : `<button type="button" class="backlink" id="back">${lucide('back')}חזרה</button>`) + (stop ? stopView(stop) : VIEWS[step]());
+  if (!stop) { const progress = Math.round(order.indexOf(step) / (order.length - 1) * 4);
+  requestAnimationFrame(() => document.querySelectorAll('.grow').forEach(g => g.classList.toggle('on', +g.dataset.grow <= progress))); }
+  panel.innerHTML = (step === 'cats' && !S.change ? '' : `<button type="button" class="backlink" id="back">${lucide('back')}חזרה</button>`) + (stop ? stopView(stop) : VIEWS[step]());
   panel.classList.remove('enter', 'rev'); void panel.offsetWidth;
   if (!first) panel.classList.add('enter'); panel.classList.toggle('rev', !!rev);
   const back = document.getElementById('back');
-  if (back) back.onclick = () => { const prev = order.slice(0, order.indexOf(step)).filter(k => STEPS[k].need()).pop(); go(stop ? (/^(age|revai)/.test(stop) ? 'age' : 'source') : prev); };
+  if (back) back.onclick = () => goBack(step, stop);
   if (stop) bindStop(stop); else BIND[step]?.();
   if (!first) { window.scrollTo({ top: 0 }); panel.querySelector('h1')?.focus({ preventScroll: true }); }
+}
+
+/* Back leads to the screen the visitor came from: a question the site skipped, such as a saved text, is skipped on the way back too. */
+function goBack(step, stop) {
+  let to;
+  if (S.change?.step === step && !stop) { undo(); to = 'ready'; }
+  else if (stop && stop !== 'shmita') to = /^(age|revai)/.test(stop) ? 'age' : 'source';
+  else to = order.slice(0, order.indexOf(step)).filter(k => STEPS[k].need() && S.seen.includes(k)).pop() || 'cats';
+  if (history.state?.prev === to) history.back(); else go(to);
+}
+/* A change started from the last screen and left by "back" is dropped, with everything it touched. */
+const ANSWERS = ['cats', 'ids', 'picked', 'source', 'age', 'sapling', 'coin', 'ask'];
+function change(step) { S.change = { step, answers: JSON.stringify(Object.fromEntries(ANSWERS.map(k => [k, S[k]]))), method: P.method, custom: P.custom }; }
+function undo() {
+  const c = S.change, old = JSON.parse(c.answers);
+  for (const k of ANSWERS) S[k] = old[k];
+  P.method = c.method; P.custom = c.custom; S.change = null; save();
 }
 
 const head = (title, sub = '') => `<div class="head"><h1 tabindex="-1">${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>`;
@@ -163,12 +189,12 @@ const VIEWS = {
 
   coin: () => {
     const c = purse.get(), left = purse.has() ? e.coinLeft(c, verdict().degrees) : null, full = left === 0;
-    return head('יש מקום במטבע?', `${revai() === 'certain' ? 'את קדושת הרבעי' : 'את המעשר השני'} מעבירים אל מטבע מיוחד. כל העברה כזאת נקראת ״חילול״, ותופסת במטבע סכום קטן (״פרוטה״, כ־20 אגורות), עד שהוא מתמלא.`) + `<div class="options">` +
+    return head('יש מקום במטבע?', `${revai() === 'certain' ? 'את קדושת הרבעי' : verdict().status === 'ani' ? 'השנה אין מעשר שני, אבל ייתכן שאלה פירות רבעי. את קדושת הרבעי' : 'את המעשר השני'} מעבירים אל מטבע מיוחד. כל העברה כזאת נקראת ״חילול״, ותופסת במטבע סכום קטן (״פרוטה״, כ־20 אגורות), עד שהוא מתמלא.`) + `<div class="options">` +
       (full ? '' : option('own', left === null ? 'כן, יש לי מטבע ויש בו מקום' : `כן, ${roomFor(left)}`, left === null ? '' : 'לפי המונה ששמור במכשיר', S.coin === 'own')) +
       option('full', full ? 'המטבע שלי התמלא' : 'לא, הוא מלא או שאני לא יודע', 'איך מפנים אותו, ואיך ממשיכים') +
       option('none', 'אין לי מטבע כזה', 'מכינים אחד בדקה') +
       option('fund', 'אני מנוי בקרן מעשרות', '', S.coin === 'bhl' || S.coin === 'machon') + `</div><div id="more" class="body"></div>` +
-      (revai() === 'certain' ? '' : `<p class="note"><b>מעט מאוד פירות?</b> כשכולם יחד שווים פחות מכ־${(c.peruta / 9).toFixed(1).replace(/\.0$/, '')} ש״ח, המעשר השני שבהם שווה פחות מפרוטה. אז צריך מטבע שכבר חיללו עליו פעם, על פירות ששווים יותר. במטבע חדש או כזה שפונה, מחכים שיצטברו עוד פירות.</p>`);
+      (revai() === 'certain' || verdict().status === 'ani' ? '' : `<p class="note"><b>מעט מאוד פירות?</b> כשכולם יחד שווים פחות מכ־${(c.peruta / 9).toFixed(1).replace(/\.0$/, '')} ש״ח, המעשר השני שבהם שווה פחות מפרוטה. אז צריך מטבע שכבר חיללו עליו פעם, על פירות ששווים יותר. במטבע חדש או כזה שפונה, מחכים שיצטברו עוד פירות.</p>`);
   },
 
   ready: () => {
@@ -189,15 +215,16 @@ const VIEWS = {
       (v.revai ? '<p class="note"><b>ייתכן שאלה פירות השנה הרביעית (״רבעי״):</b> מפרישים תרומות ומעשרות בלי ברכה, ובאותו נוסח פודים גם את הרבעי. עושים זאת רק אחרי שהפירות נקטפו.</p>' : '') +
       (risky?.length ? `<p class="warn"><b>${names(risky)} בלי תעודת כשרות:</b> רוב הפרי בשוק הוא משלוש השנים הראשונות של הצמח. יש פוסקים שאוסרים אותו משום ערלה, ויש שמתירים. ההפרשה לא פותרת את זה, ולכן שואלים רב לפני שאוכלים.</p>` : shopTree?.length ? '<p class="note"><b>קניתם בלי תעודת כשרות?</b> ההפרשה מתירה פירות שלא עושרו, אבל לא פירות של עץ צעיר (״ערלה״). כשאפשר, קונים פירות עץ עם תעודה.</p>' : '') +
       (two.length ? `<p class="note"><b>${names(two)}:</b> אם יש לכם גם מהיבול של השנה וגם מהיבול הקודם, מעשרים כל קבוצה לחוד. אי אפשר להפריש משנה אחת על שנה אחרת.</p>` : '') +
+      (v.redeem ? '' : '<p class="note"><b>אין צורך במטבע:</b> הפירות שייכים לשנת מעשר עני. אין בו קדושה, ולכן אין פדיון.</p>') +
       `<div class="sheet">${diagram('aside').replace('class="diagram"', 'class="diagram" style="margin:0 auto"')}
       <ol class="list"><li>מעשרים רק מה שכבר נקטף. פותחים אריזות ושקיות, ומקרבים את כל הפירות זה לזה.</li>
       <li><b>${v.many ? 'מכל מין בנפרד' : 'מהפירות'} מניחים בצד קצת יותר מאחוז אחד.</b> מקילו: קצת יותר מ־10 גרם. לפי העין לוקחים בשפע, כי פחות מאחוז לא מועיל.</li>
       ${v.redeem && !fund ? '<li>שמים לידכם את המטבע.</li>' : ''}<li>מכאן ועד סוף הנוסח לא מזיזים את הפירות.</li></ol></div>
       <div class="sheet"><dl class="facts">
-      <div><dt>${v.mixed ? 'מעשר שני ומעשר עני' : KIND[v.status]}</dt><dd>${why}</dd><button type="button" class="quiet" data-v="when">נקטפו בזמן אחר</button></div>
+      <div><dt>${v.mixed ? 'מעשר שני ומעשר עני' : KIND[v.status]}</dt><dd>${why}</dd>${e.pickingQuestions(S.ids, DAY, P.method, true).length ? '<button type="button" class="quiet" data-v="when">נקטפו בזמן אחר</button>' : ''}</div>
       <div><dt>${v.blessSeparate ? 'עם ברכה' : 'בלי ברכה'}</dt><dd>${bless}</dd><button type="button" class="quiet" data-v="source">שינוי</button></div>
-      <div><dt>${kindsText(v)}</dt><dd>${v.many ? P.method === 'machon' ? 'הנוסח אומר שההפרשה חלה על כל מין בנפרד' : 'הנוסח אומר ״כל מין על מינו״: כל סוג מתוקן רק מתוך עצמו' : 'יש סוג אחד, ולכן הנוסח בלשון קצרה'}</dd><button type="button" class="quiet" data-v="species">שינוי</button></div>
-      <div><dt>נוסח ${METHODS[P.method].short}</dt><dd>${v.redeem ? (fund ? `חילול על המטבע של ${fund}` : 'חילול על המטבע שלכם') : 'בשנת מעשר עני הנוסח הזה בלי חילול'}</dd><button type="button" class="quiet" data-v="method">שינוי</button></div></dl>
+      <div><dt>${kindsText(v)}</dt><dd>${v.many ? P.method === 'machon' ? 'הנוסח אומר שההפרשה חלה על כל מין בנפרד' : 'הנוסח אומר ״כל מין על מינו״: כל סוג מתוקן רק מתוך עצמו' : 'יש סוג אחד, ולכן הנוסח בלשון קצרה'}</dd><button type="button" class="quiet" data-v="${STEPS.species.need() ? 'species' : 'cats'}">שינוי</button></div>
+      <div><dt>נוסח ${METHODS[P.method].short}</dt><dd>${v.redeem ? (fund ? `חילול על המטבע של ${fund}` : 'חילול על המטבע שלכם') : 'בלי פדיון, כי אין מעשר שני'}</dd><button type="button" class="quiet" data-v="method">שינוי</button></div></dl>
       ${v.mixed ? '<p class="note">חלק מהמינים שייכים לשנת מעשר שני וחלק לשנת מעשר עני. הנוסח מכסה את שניהם. מי שרוצה לברך גם על הפדיון, יעשר כל שנה בנפרד.</p>' : ''}</div>
       <div class="foot"><a class="cta" href="nusach.html">הנחתי בצד, אל הנוסח</a></div>`;
   },
@@ -226,9 +253,9 @@ const BIND = {
     each('.drop', v => { S.cats = S.cats.filter(c => c !== v); S.ids = S.ids.filter(id => e.byId[id].cat !== v); save(); show(); });
     paint(); onNext(() => { const m = missing(); return m && panel.querySelector(`.group[data-cat="${m.id}"]`); }, next);
   },
-  source() { each('.option', v => { S.source = v; S.age = S.sapling = null; save(); const stop = e.stopFor(S); if (stop) showStop(stop); else next(); }); },
+  source() { each('.option', v => { S.source = v; S.age = S.sapling = null; next(); }); },
   sapling() { each('.option', v => { S.sapling = v; next(); }); },
-  age() { each('.option', v => { S.age = v; S.sapling = null; save(); const stop = e.stopFor(S); if (stop) showStop(stop); else next(); }); },
+  age() { each('.option', v => { S.age = v; S.sapling = null; next(); }); },
   method() {
     const pick = id => { if (P.method !== id) { P.method = id; S.picked = {}; if (S.coin === 'bhl' || S.coin === 'machon') S.coin = null; } panel.querySelectorAll('#texts .option').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === id)); lock(false); };
     each('#custom .chip', (v, b) => { P.custom = v; panel.querySelectorAll('#custom .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); pick(DEFAULT_METHOD[v]); });
@@ -262,7 +289,7 @@ const BIND = {
       more.querySelectorAll('.chip').forEach(c => { c.onclick = () => { S.coin = c.dataset.v; if (P.method !== S.coin) { P.method = S.coin; S.picked = {}; } next(); }; });
     });
   },
-  ready() { save(); each('.facts .quiet', v => { if (v === 'when') { S.ask = true; S.picked = {}; if (!questions().length) { S.ask = false; panel.querySelector('[data-v=when]').outerHTML = ''; return; } } save(); go(v); }); },
+  ready() { each('.facts .quiet', v => { change(v); if (v === 'when') { S.ask = true; S.picked = {}; } save(); go(v); }); },
 };
 
 /* ---------- where the answer is not a text ---------- */
@@ -289,12 +316,6 @@ function bindStop() {
   document.getElementById('anyway')?.addEventListener('click', () => { S.source = 'shop'; next(); });
   document.getElementById('again').onclick = () => { visit.clear(); location.href = 'index.html'; };
 }
-function showStop(k) {
-  panel.innerHTML = `<button type="button" class="backlink" id="back">${lucide('back')}חזרה</button>` + stopView(k);
-  document.getElementById('back').onclick = show; bindStop();
-  window.scrollTo({ top: 0 }); panel.querySelector('h1').focus({ preventScroll: true });
-}
-
 addEventListener('hashchange', show);
 addEventListener('pageshow', ev => { if (ev.persisted) location.reload(); });
 // a tab left open overnight must not go on counting from an old date

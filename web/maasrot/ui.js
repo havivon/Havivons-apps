@@ -1,6 +1,6 @@
 // Shared by every page: saved choices, theme, top bar and footer.
-import { lucide } from './art.js?v=6';
-import { PERUTA } from './engine.js?v=6';
+import { lucide } from './art.js?v=7';
+import { PERUTA } from './engine.js?v=7';
 
 const box = (area, key, empty) => ({
   get() { try { return { ...empty, ...JSON.parse(area.getItem(key) || '{}') }; } catch { return { ...empty }; } },

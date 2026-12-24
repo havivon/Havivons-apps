@@ -1,6 +1,6 @@
-import * as e from './engine.js?v=6';
-import { METHODS } from './texts.js?v=6';
-import { chrome, today } from './ui.js?v=6';
+import * as e from './engine.js?v=7';
+import { METHODS } from './texts.js?v=7';
+import { chrome, today } from './ui.js?v=7';
 
 chrome('mekorot.html');
 const now = e.hebYear(today()), ORD = ['', 'ראשונה', 'שנייה', 'שלישית', 'רביעית', 'חמישית', 'שישית', 'שביעית'];

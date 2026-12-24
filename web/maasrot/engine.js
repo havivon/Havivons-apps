@@ -293,9 +293,9 @@ export function decide({ ids, source, method, picked = {}, today, revai = null }
     many,
     blessSeparate: certain,
     blessRedeem: certain && status === 'sheni',
-    // only Rav Revach's text drops the redemption in a certain maaser ani year; the others always include it
-    redeem: !(method === 'maran' && status === 'ani') || !!revai,
-    degrees: new Set(ids.map(id => byId[id].deg)).size + (revai ? 1 : 0), // never on the same peruta as maaser sheni
+    // in a certain maaser ani year nothing needs redeeming, unless it may be fourth-year fruit
+    redeem: status !== 'ani' || !!revai,
+    degrees: (status === 'ani' ? 0 : new Set(ids.map(id => byId[id].deg)).size) + (revai ? 1 : 0), // never on the same peruta as maaser sheni
   };
 }
 
