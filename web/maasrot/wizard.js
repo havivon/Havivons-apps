@@ -1,7 +1,7 @@
-import * as e from './engine.js?v=5';
-import { METHODS, DEFAULT_METHOD, EMPTYING } from './texts.js?v=5';
-import { scene, icon, diagram, lucide } from './art.js?v=5';
-import { visit, prefs, purse, today, chrome, option, chip, roomFor } from './ui.js?v=5';
+import * as e from './engine.js?v=6';
+import { METHODS, DEFAULT_METHOD, EMPTYING } from './texts.js?v=6';
+import { scene, icon, diagram, lucide } from './art.js?v=6';
+import { visit, prefs, purse, today, chrome, option, chip, roomFor } from './ui.js?v=6';
 
 chrome('index.html');
 const S = visit.get(), P = prefs.get(), DAY = today();
@@ -123,7 +123,7 @@ const readyRevai = v => head('מכינים את הפירות', 'בפדיון ר�
 /* ---------- screens ---------- */
 const VIEWS = {
   cats: () => head('מה מעשרים היום?', 'בוחרים, עונים על כמה שאלות קצרות, ומקבלים את הנוסח המדויק. אפשר לבחור כמה סוגים.') +
-    `<details class="intro"><summary>פעם ראשונה? כך זה עובד</summary><p>פירות וירקות שגדלו בארץ ועוד לא עישרו אותם אסורים באכילה. כדי להתיר אותם מניחים בצד קצת יותר מאחוז אחד, אומרים נוסח קצר, ומעבירים את הקדושה של חלק מהפירות אל מטבע.</p><p>מה שקניתם בחנות עם תעודת כשרות בתוקף כבר מעושר. האתר מיועד בעיקר לפירות מהגינה, משכן או מחבר, או מחנות בלי תעודה.</p><p>מילה לא מוכרת? <a href="mekorot.html#milon">כאן יש הסבר קצר לכל מילה</a>.</p></details><div class="tiles">${e.CATS.map(c => `<button type="button" class="tile" data-v="${c.id}" aria-pressed="${S.cats.includes(c.id)}">${icon(c.art)}<span>${c.name}</span>${c.sub ? `<small>${c.sub}</small>` : ''}</button>`).join('')}</div>` + cta('', true),
+    `<details class="intro"><summary>פעם ראשונה? כך זה עובד</summary><p>פירות וירקות שגדלו בארץ ועוד לא עישרו אותם אסורים באכילה. כדי להתיר אותם מניחים בצד קצת יותר מאחוז אחד, אומרים נוסח קצר, ומעבירים את הקדושה של חלק מהפירות אל מטבע.</p><p>מה שקניתם בחנות עם תעודת כשרות בתוקף כבר מעושר. האתר מיועד בעיקר לפירות מהגינה, משכן או מחבר, או מחנות בלי תעודה.</p><p>מושג לא מוכר? <a href="mekorot.html#milon">כאן יש הסבר קצר לכל מושג</a>.</p></details><div class="tiles">${e.CATS.map(c => `<button type="button" class="tile" data-v="${c.id}" aria-pressed="${S.cats.includes(c.id)}">${icon(c.art)}<span>${c.name}</span>${c.sub ? `<small>${c.sub}</small>` : ''}</button>`).join('')}</div>` + cta('', true),
 
   species: () => head('אילו מינים בדיוק?', 'כל מין מתעשר בפני עצמו, והמין קובע את שנת המעשר.') +
     `<div class="body">${e.CATS.filter(c => S.cats.includes(c.id) && c.id !== 'etrog').map(c => `<fieldset class="group" data-cat="${c.id}"><legend>${c.name}</legend><div class="chips">${e.SPECIES.filter(s => s.cat === c.id).map(s => chip(s.id, s.name, S.ids.includes(s.id))).join('')}</div><p class="hint">בוחרים כאן לפחות מין אחד${S.cats.length > 1 ? `, או <button type="button" class="quiet drop" data-v="${c.id}">ממשיכים בלי ${c.name}</button>` : '.'}</p></fieldset>`).join('')}</div>` + cta('', true),

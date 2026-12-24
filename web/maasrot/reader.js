@@ -1,7 +1,7 @@
-import * as e from './engine.js?v=5';
-import { build, METHODS } from './texts.js?v=5';
-import { diagram, birds, lucide } from './art.js?v=5';
-import { visit, prefs, purse, today, chrome, roomFor } from './ui.js?v=5';
+import * as e from './engine.js?v=6';
+import { build, METHODS } from './texts.js?v=6';
+import { diagram, birds, lucide } from './art.js?v=6';
+import { visit, prefs, purse, today, chrome, roomFor } from './ui.js?v=6';
 
 chrome('nusach.html');
 const S = visit.get(), P = prefs.get(), DAY = today();

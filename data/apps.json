@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-23",
+  "generated": "2026-12-24",
   "apps": [
     {
       "id": "pigeon",
@@ -264,7 +264,7 @@
       "order": 23,
       "download": null,
       "open": "web/maasrot/",
-      "updated": "2026-12-23"
+      "updated": "2026-12-24"
     }
   ]
 }
