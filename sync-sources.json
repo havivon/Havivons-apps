@@ -270,6 +270,15 @@
           "icon.svg"
         ]
       }
+    },
+    "familytree": {
+      "category": "web",
+      "order": 24,
+      "open": "https://havivon.github.io/familytree/",
+      "remote": {
+        "kind": "commit",
+        "repo": "havivon/familytree"
+      }
     }
   }
 }

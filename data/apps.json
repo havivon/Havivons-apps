@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-24",
+  "generated": "2026-12-27",
   "apps": [
     {
       "id": "pigeon",
@@ -265,6 +265,14 @@
       "download": null,
       "open": "web/maasrot/",
       "updated": "2026-12-24"
+    },
+    {
+      "id": "familytree",
+      "category": "web",
+      "order": 24,
+      "open": "https://havivon.github.io/familytree/",
+      "updated": "2026-12-27",
+      "download": null
     }
   ]
 }

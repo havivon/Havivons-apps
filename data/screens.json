@@ -525,5 +525,30 @@
         "caption": "תצוגת מחשב"
       }
     ]
+  },
+  "familytree": {
+    "icon": "apps/familytree/icon.png",
+    "screens": [
+      {
+        "src": "apps/familytree/screens/01.webp",
+        "caption": "האילן המשפחתי: כל שורה היא דור"
+      },
+      {
+        "src": "apps/familytree/screens/02.webp",
+        "caption": "הוספת הורה, אח, בן זוג או ילד בלחיצה"
+      },
+      {
+        "src": "apps/familytree/screens/03.webp",
+        "caption": "ייצוא לפוסטר, לספר משפחה ולקבצים, עם בחירת עיצוב"
+      },
+      {
+        "src": "apps/familytree/screens/04.webp",
+        "caption": "תובנות ומועדים קרובים, לפי הלוח העברי והלועזי"
+      },
+      {
+        "src": "apps/familytree/screens/05.webp",
+        "caption": "תצוגת מחשב: חמישה דורות במבט אחד"
+      }
+    ]
   }
 }
