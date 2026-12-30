@@ -25,72 +25,90 @@
 <main>
   <section lang="he" dir="rtl">
     <h1>SeeYouLater – מדיניות פרטיות</h1>
-    <p class="muted">עודכן: 21 בדצמבר 2026 · <a href="#en">English below</a></p>
+    <p class="muted">עודכן: 30 בדצמבר 2026 · <a href="#en">English below</a></p>
 
     <p>SeeYouLater שומרת סרטונים מכל אפליקציה, דרך כפתור השיתוף, כדי שיהיה נוח לצפות בהם שוב: היא ממיינת אותם לקטגוריות ושולפת מהם מתכונים ותרגילים. המדיניות הזו מסבירה איזה מידע האפליקציה משתמשת בו, למה, ומה קורה איתו.</p>
 
     <h2>בקצרה</h2>
     <ul>
-      <li>אין חשבון ואין שרת של האפליקציה. כל מה ששומרים נשאר בטלפון, ואף מידע לא מגיע אלינו.</li>
-      <li>אין פרסומות, אין כלי ניתוח (Analytics) ואין דיווחי קריסה שנשלחים החוצה.</li>
-      <li>לא אוספים, לא מוכרים ולא משתפים שום מידע אישי עם אף אחד.</li>
+      <li>אין חשבון ואין הרשמה. הספרייה שלך נשארת בטלפון.</li>
+      <li>רק כשמשתפים קטגוריה, רשימת הסרטונים שבה נשמרת בשרת כשהיא מוצפנת, ואנחנו לא יכולים לקרוא אותה.</li>
+      <li>אין פרסומות, ואנחנו לא מוכרים מידע.</li>
     </ul>
 
     <h2>מה נשמר בטלפון</h2>
     <p>הקישורים לסרטונים ששמרת, השם, התמונה והתיאור של כל סרטון, הקטגוריות, המועדפים, התזכורות וההגדרות. כל אלה נשמרים באחסון הפרטי של האפליקציה בטלפון. אפשר למחוק הכול בכל רגע: מתוך האפליקציה, או על ידי הסרה שלה או ניקוי הנתונים שלה בהגדרות אנדרואיד.</p>
 
     <h2>פניות לאתרי הסרטונים</h2>
-    <p>כדי להציג את השם, התמונה והתיאור של סרטון, האפליקציה פונה ישירות לאתר שבו הסרטון נמצא (למשל YouTube, Instagram, Facebook, TikTok, X או Pinterest). את המתכון היא מחפשת גם בדף שהתיאור מקשר אליו. הצפייה עצמה נעשית בנגן של האתר, בתוך האפליקציה. אתרים אלה מקבלים את הפנייה כמו בכל גלישה רגילה, ופועלים לפי מדיניות הפרטיות שלהם.</p>
+    <p>כדי להציג את השם, התמונה והתיאור של סרטון, האפליקציה פונה ישירות לאתר שבו הסרטון נמצא (למשל YouTube, Instagram, Facebook, TikTok, X או Pinterest). את המתכון היא מחפשת גם בדף שהתיאור מקשר אליו. הצפייה עצמה נעשית בנגן של האתר, בתוך האפליקציה. אתרים אלה מקבלים את הפנייה כמו בכל גלישה רגילה, ופועלים לפי מדיניות הפרטיות שלהם. בגרסת האתר של SeeYouLater חלק מהפניות עוברות דרך שרת ביניים ב-Supabase.</p>
 
     <h2>תרגום</h2>
-    <p>כשלוחצים על "תרגום לעברית", טקסט התיאור נשלח ל-Google Translate. בלי חיבור לאינטרנט התרגום נעשה בטלפון עצמו. רק טקסט התיאור נשלח, ושום פרט אחר לא נשלח איתו.</p>
+    <p>כשלוחצים על "תרגום לעברית", טקסט התיאור נשלח ל-Google Translate. בלי חיבור לאינטרנט התרגום נעשה בטלפון עצמו. רק טקסט התיאור נשלח, ושום פרט אחר לא נשלח איתו. אם התרגום פעיל לסרטון, שורות חדשות בתיאור שלו עשויות להישלח לתרגום בלי לחיצה נוספת.</p>
+    <p>זיהוי השפה והתרגום בלי אינטרנט משתמשים ברכיב ML Kit של Google, ששולח ל-Google נתונים טכניים כמו דגם המכשיר, גרסת האפליקציה, מזהה התקנה וביצועים.</p>
 
     <h2>התראות, טיימרים ונעילה</h2>
     <p>התראות (POST_NOTIFICATIONS) מזכירות לצפות בסרטון בזמן שבחרת, ומצלצלות בסוף טיימר של מתכון. לשם כך האפליקציה משתמשת בהתראות מתוזמנות (SCHEDULE_EXACT_ALARM), ומחזירה אותן אחרי הפעלה מחדש של הטלפון (RECEIVE_BOOT_COMPLETED). קטגוריות נעולות נפתחות בטביעת אצבע או בנעילת המסך של אנדרואיד (USE_BIOMETRIC), והאפליקציה לא מקבלת את טביעת האצבע עצמה. שמות של סרטונים מקטגוריה נעולה לא מוצגים בהתראות.</p>
 
-    <h2>גיבוי ושיתוף</h2>
-    <p>אם גיבוי Google מופעל בטלפון, אנדרואיד מגבה את נתוני האפליקציה לחשבון Google שלך. זה שירות של Google שבשליטתך. אפשר גם לייצא את הכול לקובץ בהגדרות. כשמשתפים קטגוריה, רשימת הסרטונים נמצאת בתוך הקישור עצמו ולא נשמרת בשום שרת. מי שמקבל את הקישור רואה את הסרטונים שבו.</p>
+    <h2>שיתוף</h2>
+    <p>כששולחים עותק של קטגוריה, הרשימה נשמרת מוצפנת בשרת של Supabase עד 30 יום. המפתח נמצא רק בקישור. אם השרת לא זמין, הרשימה נמצאת בתוך הקישור עצמו. מי שמקבל את הקישור רואה את הסרטונים שבו.</p>
+    <p>כשפותחים תיקייה משותפת, נשמרים בשרת שם התיקייה, הסרטונים שבה והשם שכל משתתף בחר, כולם מוצפנים בטלפון לפני השליחה. אם לא נבחר שם, נשלח במקומו דגם הטלפון, גם הוא מוצפן. בנוסף נשמרים מזהה אקראי של המשתתף, מזהה מכשיר מגובב ששונה בכל תיקייה, מועד ההצטרפות והפעילות האחרונה. אלה משמשים לסנכרון ולניהול המשתתפים.</p>
+    <p>עזיבת התיקייה מוחקת את פרטי המשתתף, והפסקת השיתוף מוחקת את כל התיקייה מהשרת. מי שהוסר מתיקייה נשאר רשום כמי שהוסר, עד שהיוצר מאפשר לו לחזור או מפסיק לשתף.</p>
+
+    <h2>דיווח על תוכן</h2>
+    <p>דיווח על תיקייה, על סרטון או על משתתף פותח מייל אלינו באפליקציית המייל שלך, עם הסיבה, שם התיקייה והמזהה שלה, ולפי הצורך גם הסרטון או המשתתף. אפשר לשנות את המייל לפני ששולחים, ושום דבר לא נשלח בלי זה. נראה גם את הכתובת שממנה שלחת. אנחנו משתמשים בפרטים רק כדי לטפל בדיווח.</p>
+
+    <h2>גיבוי</h2>
+    <p>אם גיבוי Google מופעל בטלפון, אנדרואיד מגבה את נתוני האפליקציה לחשבון Google שלך. זה שירות של Google שבשליטתך. אפשר גם לייצא הכול לקובץ בהגדרות.</p>
 
     <h2>ילדים</h2>
-    <p>האפליקציה לא מיועדת במיוחד לילדים ולא אוספת מידע מאף אחד, כולל ילדים.</p>
+    <p>האפליקציה לא מיועדת לילדים.</p>
 
     <h2>שינויים ויצירת קשר</h2>
-    <p>אם המדיניות תשתנה, הגרסה המעודכנת תפורסם בדף הזה. לשאלות אפשר לפנות לכתובת המייל של המפתח שמופיעה בדף האפליקציה ב-Google Play.</p>
+    <p>אם המדיניות תשתנה, הגרסה המעודכנת תפורסם בדף הזה. לשאלות אפשר לכתוב אל <a href="mailto:havivontm@gmail.com">havivontm@gmail.com</a>. לתיקיות המשותפות יש גם <a href="seeyoulater-terms.html">תנאי שימוש</a>.</p>
   </section>
 
   <section id="en" lang="en" dir="ltr">
     <h1>SeeYouLater – Privacy Policy</h1>
-    <p class="muted">Last updated: December 21, 2026</p>
+    <p class="muted">Last updated: December 30, 2026</p>
 
     <p>SeeYouLater saves videos from any app through the Share button, so you can watch them again: it sorts them into categories and reads recipes and workouts out of them. This policy explains what information the app uses, why, and what happens to it.</p>
 
     <h2>In short</h2>
     <ul>
-      <li>No account and no server of the app. What you save stays on your phone, and nothing reaches us.</li>
-      <li>No ads, no analytics, and no crash reports sent anywhere.</li>
-      <li>No personal information is collected, sold or shared with anyone.</li>
+      <li>No account and no sign-up. Your library stays on your phone.</li>
+      <li>Only when you share a category is its list of videos kept on a server, encrypted, and we cannot read it.</li>
+      <li>There are no ads, and we do not sell information.</li>
     </ul>
 
     <h2>What is kept on the phone</h2>
     <p>The links to the videos you save, each video's title, picture and description, your categories, favorites, reminders and settings. All of it is kept in the app's private storage on the phone. You can delete everything at any time: in the app, or by uninstalling it or clearing its data in Android's settings.</p>
 
     <h2>Requests to video sites</h2>
-    <p>To show a video's title, picture and description, the app asks the site that hosts it directly (for example YouTube, Instagram, Facebook, TikTok, X or Pinterest). It also looks for the recipe on a page the description links to. Videos play in the site's own player inside the app. These sites receive the request as in any ordinary browsing, and their own privacy policies apply.</p>
+    <p>To show a video's title, picture and description, the app asks the site that hosts it directly (for example YouTube, Instagram, Facebook, TikTok, X or Pinterest). It also looks for the recipe on a page the description links to. Videos play in the site's own player inside the app. These sites receive the request as in any ordinary browsing, and their own privacy policies apply. In SeeYouLater's website version some of these requests go through a relay server on Supabase.</p>
 
     <h2>Translation</h2>
-    <p>When you tap "Translate", the description's text is sent to Google Translate. Without an internet connection the translation is done on the phone itself. Only the description's text is sent, with nothing else about you.</p>
+    <p>When you tap "Translate", the description's text is sent to Google Translate. Without an internet connection the translation is done on the phone itself. Only the description's text is sent, with nothing else about you. If translation is on for a video, new lines in its description may be sent for translation without another tap.</p>
+    <p>Language detection and offline translation use Google's ML Kit, which sends Google technical data such as the device model, the app version, an installation ID and performance.</p>
 
     <h2>Notifications, timers and locking</h2>
     <p>Notifications (POST_NOTIFICATIONS) remind you to watch a video at the time you chose, and ring at the end of a recipe timer. For this the app uses scheduled notifications (SCHEDULE_EXACT_ALARM) and restores them after the phone restarts (RECEIVE_BOOT_COMPLETED). Locked categories open with your fingerprint or Android's screen lock (USE_BIOMETRIC); the app never receives the fingerprint itself. Titles of videos in a locked category are not shown in notifications.</p>
 
-    <h2>Backup and sharing</h2>
-    <p>If Google backup is on in your phone, Android backs up the app's data to your Google account. This is a Google service under your control. You can also export everything to a file in the settings. When you share a category, the list of videos is inside the link itself and is not stored on any server. Whoever receives the link sees the videos in it.</p>
+    <h2>Sharing</h2>
+    <p>When you send a copy of a category, the list is kept encrypted on a Supabase server for up to 30 days. The key is only in the link. If the server cannot be reached, the list is inside the link itself. Whoever receives the link sees the videos in it.</p>
+    <p>When you start a shared folder, the server keeps the folder's name, its videos and the name each member chose, all encrypted on the phone before they are sent. If no name was chosen, the phone's model is sent instead, also encrypted. The server also keeps a random member ID, a hashed device ID that differs in each folder, the time of joining and the last activity. These are used for syncing and for managing members.</p>
+    <p>Leaving a folder deletes the member's details, and stopping the share deletes the whole folder from the server. Someone removed from a folder stays listed as removed until its creator allows them back or stops sharing.</p>
+
+    <h2>Reporting content</h2>
+    <p>Reporting a folder, a video or a member opens an email to us in your email app, with the reason, the folder's name and ID and, where relevant, the video or the member. You can change the email before you send it, and nothing is sent without that. We also see the email address you send it from. We use these details only to handle the report.</p>
+
+    <h2>Backup</h2>
+    <p>If Google backup is on in your phone, Android backs up the app's data to your Google account. This is a Google service under your control. You can also export everything to a file in the settings.</p>
 
     <h2>Children</h2>
-    <p>The app is not directed at children and collects no information from anyone, children included.</p>
+    <p>The app is not directed at children.</p>
 
     <h2>Changes and contact</h2>
-    <p>If this policy changes, the updated version will be posted on this page. For questions, write to the developer's email address shown on the app's Google Play page.</p>
+    <p>If this policy changes, the updated version will be posted on this page. For questions, write to <a href="mailto:havivontm@gmail.com">havivontm@gmail.com</a>. Shared folders also have <a href="seeyoulater-terms.html#en">terms of use</a>.</p>
   </section>
   <footer>Created By Havivon</footer>
 </main>
